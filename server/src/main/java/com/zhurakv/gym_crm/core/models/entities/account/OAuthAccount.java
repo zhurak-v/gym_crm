@@ -13,24 +13,22 @@ public class OAuthAccount extends Account {
             final Instant createdAt,
             final Instant updatedAt,
             final String providerId,
-            final Account.AccountStatus status,
             final boolean verified,
             final User user,
             final String issuer
     ) {
-        super(id, createdAt, updatedAt, providerId, status, verified, user);
+        super(id, createdAt, updatedAt, providerId, verified, user);
         this.issuer = issuer;
     }
 
     public OAuthAccount(
             final Long id,
             final String providerId,
-            final Account.AccountStatus status,
             final boolean verified,
             final User user,
             final String issuer
     ) {
-        super(id, providerId, status, verified, user);
+        super(id, providerId, verified, user);
         this.issuer = issuer;
     }
 
@@ -41,4 +39,5 @@ public class OAuthAccount extends Account {
     public String issuer() {
         return this.issuer;
     }
+
 }

@@ -11,34 +11,41 @@ import java.util.Set;
 
 public class Employee extends User {
 
-    private final Set<Period> workPeriods;
+    private Set<Period> workPeriods;
     private BigDecimal salary;
 
     public Employee(
             final Long id,
             final Instant createdAt,
             final Instant updatedAt,
+            final UserStatus status,
             final Set<Role> roles,
             final Set<Period> workPeriods,
             final BigDecimal salary
     ) {
-        super(id, createdAt, updatedAt, roles);
+        super(id, createdAt, updatedAt, status, roles);
         this.workPeriods = workPeriods;
         this.salary = salary;
     }
 
     public Employee(
             final Long id,
+            final UserStatus status,
             final Set<Role> roles,
             final Set<Period> workPeriods,
             final BigDecimal salary
     ) {
-        super(id, roles);
+        super(id, status, roles);
         this.workPeriods = workPeriods;
         this.salary = salary;
     }
 
     public Set<Period> workPeriods() {
+        return Collections.unmodifiableSet(this.workPeriods);
+    }
+
+    public Set<Period> setWorkPeriods(final Set<Period> workPeriods) {
+        this.workPeriods = workPeriods;
         return Collections.unmodifiableSet(this.workPeriods);
     }
 

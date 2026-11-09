@@ -5,13 +5,11 @@ import com.zhurakv.gym_crm.core.models.entities.AbstractEntity;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-public class MembershipPlan extends AbstractEntity<Long> {
+public abstract class MembershipPlan extends AbstractEntity<Long> {
 
     private String name;
     private String description;
     private BigDecimal price;
-
-    private boolean active;
 
     protected MembershipPlan(
             final Long id,
@@ -19,28 +17,24 @@ public class MembershipPlan extends AbstractEntity<Long> {
             final Instant updatedAt,
             final String name,
             final String description,
-            final BigDecimal price,
-            final boolean active
+            final BigDecimal price
     ) {
         super(id, createdAt, updatedAt);
         this.name = name;
         this.description = description;
         this.price = price;
-        this.active = active;
     }
 
     protected MembershipPlan(
             final Long id,
             final String name,
             final String description,
-            final BigDecimal price,
-            final boolean active
+            final BigDecimal price
     ) {
         super(id);
         this.name = name;
         this.description = description;
         this.price = price;
-        this.active = active;
     }
 
     public String name() {
@@ -70,13 +64,8 @@ public class MembershipPlan extends AbstractEntity<Long> {
         return this.price;
     }
 
-    public boolean active() {
-        return this.active;
-    }
+    public abstract boolean active();
 
-    public boolean setActive(final boolean active) {
-        this.active = active;
-        return this.active;
-    }
+    public abstract boolean use();
 
 }

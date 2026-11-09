@@ -46,3 +46,4 @@ Base implementation of `Entity`.
 | [Role](role/readme.md) | Named set of permissions. |
 | [Permission](permission/readme.md) | Allowed action on a service. |
 | [MembershipPlan](membership_plan/readme.md) | Subscription plan offered to trainees. |
+| [Training](training/readme.md) | Session conducted by a trainer for a trainee. |

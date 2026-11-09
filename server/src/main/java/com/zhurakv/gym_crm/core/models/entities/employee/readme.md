@@ -10,6 +10,7 @@ A gym staff member. Base type for [`Trainer`](../trainer/readme.md).
 
 | Field | Type | Mutable | Description |
 |-------|------|---------|-------------|
+| `status` | `UserStatus` | Yes | Inherited from `User`. |
 | `roles` | `Set<Role>` | No | Inherited from `User`. |
-| `workPeriods` | `Set<Period>` | No | Employment periods; returned as an unmodifiable set. |
+| `workPeriods` | `Set<Period>` | Yes | Employment periods ([`Period`](../../period/readme.md)); returned as an unmodifiable set. |
 | `salary` | `BigDecimal` | Yes | Current salary. |

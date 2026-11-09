@@ -18,7 +18,12 @@ Responsible for the technical side of the application: bootstrapping, configurat
 infrastructure
 ├── configurations
 │   ├── application   — Spring context configuration
-│   └── logging       — programmatic Logback configuration
+│   ├── logging       — programmatic Logback configuration
+│   └── repositories
+│       └── in_memory — bean definitions for generic in-memory repositories
+├── repositories
+│   ├── AbstractRepository
+│   └── in_memory     — in-memory repository implementations
 └── services
     └── application   — application startup and lifecycle
 ```
@@ -48,6 +53,19 @@ Configures Logback programmatically instead of using an XML file.
 - Lazily initialized singleton (holder idiom); the class is `final` with a private constructor.
 - `configure()` is idempotent and thread-safe — repeated calls are ignored (`AtomicBoolean`).
 - Resets the existing `LoggerContext` before applying settings.
+
+### Repository configurations
+
+`@Configuration` classes registering generic in-memory repositories as beans.
+See [`configurations/repositories/in_memory`](configurations/repositories/in_memory/readme.md).
+
+## Repositories
+
+Implementations of the persistence ports declared in [`core/repositories`](../core/repositories/readme.md).
+
+- [`AbstractRepository`](repositories/readme.md) — base class holding the id and entity types.
+- [`in_memory`](repositories/in_memory/readme.md) — thread-safe in-memory storage shared per entity type,
+  with write-ordered pagination and parent-type storage synchronization.
 
 ## Services
 

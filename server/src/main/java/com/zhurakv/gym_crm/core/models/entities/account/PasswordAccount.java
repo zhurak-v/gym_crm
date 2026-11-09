@@ -13,24 +13,22 @@ public class PasswordAccount extends Account {
             final Instant createdAt,
             final Instant updatedAt,
             final String providerId,
-            final AccountStatus status,
             final boolean verified,
             final User user,
             final String password
     ) {
-        super(id, createdAt, updatedAt, providerId, status, verified, user);
+        super(id, createdAt, updatedAt, providerId, verified, user);
         this.password = password;
     }
 
     public PasswordAccount(
             final Long id,
             final String providerId,
-            final AccountStatus status,
             final boolean verified,
             final User user,
             final String password
     ) {
-        super(id, providerId, status, verified, user);
+        super(id, providerId, verified, user);
         this.password = password;
     }
 
