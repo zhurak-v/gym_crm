@@ -13,11 +13,8 @@ subtypes — `EmailAccount`, `PasswordAccount`, `OAuthAccount` — are instantia
 | Field | Type | Mutable | Description |
 |-------|------|---------|-------------|
 | `providerId` | `String` | No | Identifier of the user within the provider (email, login, OAuth subject). |
-| `status` | `AccountStatus` | Yes | Current account status. |
 | `verified` | `boolean` | Yes | Whether the account has been verified. |
 | `user` | `User` | No | Owner of the account. |
-
-**AccountStatus:** `ACTIVE`, `INACTIVE`, `SUSPENDED`
 
 ## Subtypes
 
@@ -25,6 +22,7 @@ subtypes — `EmailAccount`, `PasswordAccount`, `OAuthAccount` — are instantia
 | Method | Description |
 |--------|-------------|
 | `email()` | Returns `providerId` as the email address. |
+| `domain()` | Returns the part of the email after `@`. |
 
 ### PasswordAccount
 | Field / Method | Type | Description |
@@ -53,8 +51,8 @@ subtypes — `EmailAccount`, `PasswordAccount`, `OAuthAccount` — are instantia
   `Account` subtype without changing `User` or business logic tied to it.
 - **Account linking and unlinking.** Providers can be connected or removed later without recreating the user
   or losing its roles, profile and training history.
-- **Per-method lifecycle.** `status` and `verified` are tracked per account, so a single method can be
-  suspended or await verification while the user's other methods keep working.
+- **Per-method verification.** `verified` is tracked per account, so a single method can await
+  verification while the user's other methods keep working.
 - **Uniform lookup.** Every account is identified by `providerId` (plus `issuer` for OAuth), giving a single
   way to resolve an incoming credential to a `User`.
 - **Isolation of sensitive data.** Credentials live only in the relevant account type (e.g. `password` in

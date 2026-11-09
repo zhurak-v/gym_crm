@@ -4,18 +4,24 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class ApplicationContextTest {
+class ApplicationContextTest {
 
     @Test
-    public void testApplicationContextLoads() {
-        assertDoesNotThrow(() -> {
-            try (final AnnotationConfigApplicationContext context =
-                         new AnnotationConfigApplicationContext(ApplicationConfiguration.class)
-            ) {
-                // Context loaded successfully.
-            }
-        });
+    void applicationContextLoadsFromApplicationConfiguration() {
+        // Arrange
+        final Class<?> configurationClass = ApplicationConfiguration.class;
+
+        // Act
+        final AnnotationConfigApplicationContext context = assertDoesNotThrow(
+                () -> new AnnotationConfigApplicationContext(configurationClass)
+        );
+
+        // Assert
+        try (context) {
+            assertTrue(context.isActive());
+        }
     }
 
 }

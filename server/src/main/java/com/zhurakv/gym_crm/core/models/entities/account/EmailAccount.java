@@ -11,25 +11,28 @@ public class EmailAccount extends Account {
             final Instant createdAt,
             final Instant updatedAt,
             final String providerId,
-            final AccountStatus status,
             final boolean verified,
             final User user
     ) {
-        super(id, createdAt, updatedAt, providerId, status, verified, user);
+        super(id, createdAt, updatedAt, providerId, verified, user);
     }
 
     public EmailAccount(
             final Long id,
             final String providerId,
-            final AccountStatus status,
             final boolean verified,
             final User user
     ) {
-        super(id, providerId, status, verified, user);
+        super(id, providerId, verified, user);
     }
 
     public String email() {
         return this.providerId();
+    }
+
+    public String domain() {
+        final String email = this.email();
+        return email.substring(email.indexOf('@') + 1);
     }
 
 }

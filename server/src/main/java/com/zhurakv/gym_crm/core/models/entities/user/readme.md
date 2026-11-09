@@ -11,7 +11,12 @@ Base entity representing a person registered in Gym CRM. Specialized by
 
 | Field | Type | Mutable | Description |
 |-------|------|---------|-------------|
+| `status` | `UserStatus` | Yes | Current status of the user. |
 | `roles` | `Set<Role>` | No | Roles assigned to the user; returned as an unmodifiable set. |
+
+## Enums
+
+**UserStatus:** `ACTIVE`, `SUSPENDED`, `BANNED`
 
 ## Relationships
 
@@ -26,3 +31,4 @@ User
 ├── Trainee
 └── Employee
     └── Trainer
+```

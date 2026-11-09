@@ -8,14 +8,15 @@ An employee who conducts trainings for trainees.
 
 | Field | Type | Mutable | Description |
 |-------|------|---------|-------------|
+| `status` | `UserStatus` | Yes | Inherited from `User`. |
 | `roles` | `Set<Role>` | No | Inherited from `User`. |
-| `workPeriods` | `Set<java.time.Period>` | No | Inherited from `Employee`. |
+| `workPeriods` | `Set<Period>` | Yes | Inherited from `Employee`. |
 | `salary` | `BigDecimal` | Yes | Inherited from `Employee`. |
-| `specializations` | `Set<Specialization>` | No | Training types the trainer offers; unmodifiable set. |
-| `audiences` | `Set<TargetAudience>` | No | Groups the trainer works with; unmodifiable set. |
+| `specializations` | `Set<Specialization>` | Yes | Training types the trainer offers; returned as an unmodifiable set. |
+| `audiences` | `Set<Audience>` | Yes | Groups the trainer works with; returned as an unmodifiable set. |
 
 ## Enums
 
 **Specialization:** `BODYBUILDING`, `BOXING`, `PILATES`, `YOGA`
 
-**TargetAudience:** `MEN`, `WOMEN`, `CHILDREN`
+**Audience:** `MEN`, `WOMEN`, `CHILDREN`

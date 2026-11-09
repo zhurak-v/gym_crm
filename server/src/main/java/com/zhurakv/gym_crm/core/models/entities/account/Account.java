@@ -7,14 +7,7 @@ import java.time.Instant;
 
 public class Account extends AbstractEntity<Long> {
 
-    public enum AccountStatus {
-        ACTIVE,
-        INACTIVE,
-        SUSPENDED
-    }
-
     private final String providerId;
-    private AccountStatus status;
     private boolean verified;
     private final User user;
 
@@ -23,13 +16,11 @@ public class Account extends AbstractEntity<Long> {
             final Instant createdAt,
             final Instant updatedAt,
             final String providerId,
-            final AccountStatus status,
             final boolean verified,
             final User user
     ) {
         super(id, createdAt, updatedAt);
         this.providerId = providerId;
-        this.status = status;
         this.verified = verified;
         this.user = user;
     }
@@ -37,28 +28,17 @@ public class Account extends AbstractEntity<Long> {
     protected Account(
             final Long id,
             final String providerId,
-            final AccountStatus status,
             final boolean verified,
             final User user
     ) {
         super(id);
         this.providerId = providerId;
-        this.status = status;
         this.verified = verified;
         this.user = user;
     }
 
     public String providerId() {
         return this.providerId;
-    }
-
-    public AccountStatus status() {
-        return this.status;
-    }
-
-    public AccountStatus setStatus(final AccountStatus status) {
-        this.status = status;
-        return this.status;
     }
 
     public boolean verified() {

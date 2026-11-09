@@ -10,4 +10,12 @@ The `server/` directory contains the backend part of Gym CRM, responsible for th
 - Coordinate with other services when necessary.
 
 ## Scope
-The server represents the main backend application of Gym CRM. It is designed to support the system's core operations while allowing additional independent services to be introduced as the project evolves.[GymCRMApplication.java](src/main/java/com/zhurakv/gym_crm/GymCRMApplication.java)
+The server represents the main backend application of Gym CRM. It is designed to support the system's core operations while allowing additional independent services to be introduced as the project evolves.
+
+## Testing
+Tests use JUnit 5 and require a JDK 17+ (compiler, not only a JRE):
+
+```shell
+cd server
+mvn test
+```

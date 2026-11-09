@@ -2,6 +2,8 @@
 
 Subscription plan that a [`Trainee`](../trainee/readme.md) can be enrolled in.
 
+`MembershipPlan` is **abstract**: concrete plan types decide when a plan is active and what using it means.
+
 **Extends:** `AbstractEntity<Long>`
 
 ## Fields
@@ -11,17 +13,29 @@ Subscription plan that a [`Trainee`](../trainee/readme.md) can be enrolled in.
 | `name` | `String` | Yes | Plan name. |
 | `description` | `String` | Yes | Plan description. |
 | `price` | `BigDecimal` | Yes | Plan price. |
-| `active` | `boolean` | Yes | Whether the plan is available. |
+
+## Abstract behavior
+
+| Method | Description |
+|--------|-------------|
+| `active()` | Whether the plan can currently be used. |
+| `use()` | Consumes the plan once; returns `true` if it was used. |
 
 Constructors are `protected`.
 
 ## LimitedMembershipPlan
 
+Plan with a limited number of uses.
+
 **Extends:** `MembershipPlan`
 
 | Field | Type | Mutable | Description |
 |-------|------|---------|-------------|
-| `limit` | `Integer` | Yes | Usage limit of the plan. Not set by constructors; assign via `setLimit`. |
+| `remaining` | `int` | Yes | Number of remaining uses. |
 
-Constructors are `protected`.
+| Method | Description |
+|--------|-------------|
+| `active()` | `true` while `remaining > 0`. |
+| `use()` | Decrements `remaining` and returns `true` if the plan is active; otherwise returns `false`. |
 
+Constructors are `public`.

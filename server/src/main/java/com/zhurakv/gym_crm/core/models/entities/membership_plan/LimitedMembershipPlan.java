@@ -5,37 +5,53 @@ import java.time.Instant;
 
 public class LimitedMembershipPlan extends MembershipPlan {
 
-    private Integer limit;
+    private int remaining;
 
-    protected LimitedMembershipPlan(
+    public LimitedMembershipPlan(
             final Long id,
             final Instant createdAt,
             final Instant updatedAt,
             final String name,
             final String description,
             final BigDecimal price,
-            final boolean active
+            final int remaining
     ) {
-        super(id, createdAt, updatedAt, name, description, price, active);
+        super(id, createdAt, updatedAt, name, description, price);
+        this.remaining = remaining;
     }
 
-    protected LimitedMembershipPlan(
+    public LimitedMembershipPlan(
             final Long id,
             final String name,
             final String description,
             final BigDecimal price,
-            final boolean active
+            final int remaining
     ) {
-        super(id, name, description, price, active);
+        super(id, name, description, price);
+        this.remaining = remaining;
     }
 
-    public Integer limit() {
-        return this.limit;
+    public int remaining() {
+        return this.remaining;
     }
 
-    public Integer setLimit(final Integer limit) {
-        this.limit = limit;
-        return this.limit;
+    public int setRemaining(final int remaining) {
+        this.remaining = remaining;
+        return this.remaining;
+    }
+
+    @Override
+    public boolean active() {
+        return this.remaining > 0;
+    }
+
+    @Override
+    public boolean use() {
+        if (this.active()) {
+            this.remaining -= 1;
+            return true;
+        }
+        return false;
     }
 
 }

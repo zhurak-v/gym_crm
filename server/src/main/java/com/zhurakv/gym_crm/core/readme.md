@@ -15,11 +15,14 @@ Contains the domain model and business logic of the application, following the *
 
 ```text
 core
-└── models
-    ├── auditable      — creation/update timestamp contract
-    ├── identifiable   — unique identifier contract
-    ├── entities       — domain entities and their base abstractions
-    └── period         — date range used by other entities
+├── models
+│   ├── auditable      — creation/update timestamp contract
+│   ├── identifiable   — unique identifier contract
+│   ├── entities       — domain entities and their base abstractions
+│   ├── exceptions     — application exceptions with error codes
+│   ├── pagination     — page request contract for repository reads
+│   └── period         — date range used by other entities
+└── repositories       — persistence ports (readers and writers per entity)
 ```
 
 ## Models
@@ -48,6 +51,8 @@ Services implement use cases (e.g. registering a trainee, assigning a trainer, r
 - Repositories are **ports**: `core` defines *what* operations are needed, not *how* they are performed.
 - Concrete repository implementations live in `infrastructure`.
 - Services depend only on repository abstractions, which keeps business logic independent of storage and easy to test with mocks or in-memory implementations.
+- Each entity has separate **reader** and **writer** ports; see [`repositories`](repositories/readme.md).
+- Repository errors are reported with [`ConflictException`](models/exceptions/readme.md) and [`NotFoundException`](models/exceptions/readme.md); paging uses [`Pagination`](models/pagination/readme.md).
 
 ```text
        Adapters

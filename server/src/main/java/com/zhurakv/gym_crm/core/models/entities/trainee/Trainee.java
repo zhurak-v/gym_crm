@@ -15,19 +15,21 @@ public class Trainee extends User {
             final Long id,
             final Instant createdAt,
             final Instant updatedAt,
+            final UserStatus status,
             final Set<Role> roles,
             final MembershipPlan plan
     ) {
-        super(id, createdAt, updatedAt, roles);
+        super(id, createdAt, updatedAt, status, roles);
         this.plan = plan;
     }
 
     public Trainee(
             final Long id,
+            final UserStatus status,
             final Set<Role> roles,
             final MembershipPlan plan
     ) {
-        super(id, roles);
+        super(id, status, roles);
         this.plan = plan;
     }
 
