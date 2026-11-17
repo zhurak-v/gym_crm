@@ -63,8 +63,8 @@ public class Profile extends AbstractEntity<Long> {
         return this.user;
     }
 
-    public Optional<String> firstName() {
-        return Optional.ofNullable(this.firstName);
+    public String firstName() {
+        return this.firstName;
     }
 
     public String setFirstName(final String firstName) {
@@ -72,8 +72,8 @@ public class Profile extends AbstractEntity<Long> {
         return this.firstName;
     }
 
-    public Optional<String> lastName() {
-        return Optional.ofNullable(this.lastName);
+    public String lastName() {
+        return this.lastName;
     }
 
     public String setLastName(final String lastName) {

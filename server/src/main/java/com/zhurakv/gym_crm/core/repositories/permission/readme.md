@@ -1,6 +1,6 @@
 # Permission Repositories
 
-Ports for [`Permission`](../../models/entities/permission/readme.md).
+Ports for [`Policy`](../../models/entities/permission/readme.md).
 
 | Interface | Extends | Additional methods |
 |-----------|---------|--------------------|

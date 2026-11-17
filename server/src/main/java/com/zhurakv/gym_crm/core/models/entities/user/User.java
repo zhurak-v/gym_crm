@@ -17,7 +17,7 @@ public class User extends AbstractEntity<Long> {
     }
 
     private UserStatus status;
-    private final Set<Role> roles;
+    private Set<Role> roles;
 
     public User(
             final Long id,
@@ -51,6 +51,11 @@ public class User extends AbstractEntity<Long> {
     }
 
     public Set<Role> roles() {
+        return Collections.unmodifiableSet(this.roles);
+    }
+
+    public Set<Role> setRoles(final Set<Role> roles) {
+        this.roles = roles;
         return Collections.unmodifiableSet(this.roles);
     }
 

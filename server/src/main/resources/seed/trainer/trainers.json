@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "createdAt": "2023-05-20T15:00:00Z",
+    "updatedAt": "2023-06-11T10:00:00Z",
+    "employeeId": 1,
+    "specializations": ["BODYBUILDING"],
+    "audiences": ["MEN", "CHILDREN"],
+    "hourlyRate": {
+      "amount": 500,
+      "currency": "UAH"
+    }
+  },
+  {
+    "id": 2,
+    "createdAt": "2024-07-18T17:30:00Z",
+    "updatedAt": "2024-08-03T09:45:00Z",
+    "employeeId": 2,
+    "specializations": ["BODYBUILDING", "BOXING"],
+    "audiences": ["MEN", "CHILDREN"],
+    "hourlyRate": {
+      "amount": 600,
+      "currency": "UAH"
+    }
+  }
+]

@@ -8,10 +8,8 @@ import static com.zhurakv.gym_crm.infrastructure.repositories.in_memory.EntityFi
 
 class InMemoryEmployeeRepositoryReaderTest extends InMemoryRepositoryReaderContract<Employee> {
 
-    private final InMemoryEmployeeRepositoryReader<Employee> reader =
-            new InMemoryEmployeeRepositoryReader<>(Employee.class);
-    private final InMemoryEmployeeRepositoryWriter<Employee> writer =
-            new InMemoryEmployeeRepositoryWriter<>(Employee.class);
+    private final InMemoryEmployeeRepositoryReader reader = new InMemoryEmployeeRepositoryReader();
+    private final InMemoryEmployeeRepositoryWriter writer = new InMemoryEmployeeRepositoryWriter();
 
     @Override
     protected RepositoryReader<Long, Employee> reader() {

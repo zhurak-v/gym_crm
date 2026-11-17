@@ -1,5 +1,7 @@
+
 package com.zhurakv.gym_crm.infrastructure.repositories.in_memory;
 
+import com.zhurakv.gym_crm.core.models.entities.account.Account;
 import com.zhurakv.gym_crm.core.models.entities.account.EmailAccount;
 import com.zhurakv.gym_crm.core.models.entities.account.OAuthAccount;
 import com.zhurakv.gym_crm.core.models.entities.account.PasswordAccount;
@@ -9,20 +11,28 @@ import com.zhurakv.gym_crm.core.models.entities.permission.Permission;
 import com.zhurakv.gym_crm.core.models.entities.profile.Profile;
 import com.zhurakv.gym_crm.core.models.entities.role.Role;
 import com.zhurakv.gym_crm.core.models.entities.trainee.Trainee;
+import com.zhurakv.gym_crm.core.models.entities.trainer.Audience;
 import com.zhurakv.gym_crm.core.models.entities.trainer.Specialization;
 import com.zhurakv.gym_crm.core.models.entities.trainer.Trainer;
 import com.zhurakv.gym_crm.core.models.entities.training.Training;
 import com.zhurakv.gym_crm.core.models.entities.user.User;
+import com.zhurakv.gym_crm.core.models.money.Money;
+import com.zhurakv.gym_crm.core.models.salary.Salary;
+import com.zhurakv.gym_crm.core.models.salary.SalaryPeriod;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Currency;
 import java.util.Set;
 
 /**
  * Factory of domain entities used by repository tests.
  */
 public final class EntityFixtures {
+
+    private static final Currency UAH = Currency.getInstance("UAH");
+    private static final Currency USD = Currency.getInstance("USD");
 
     private EntityFixtures() {
     }
@@ -32,50 +42,42 @@ public final class EntityFixtures {
     }
 
     public static Employee employee(final long id) {
-        return new Employee(id, User.UserStatus.ACTIVE, Set.of(), Set.of(), BigDecimal.valueOf(1000));
+        return employee(id, user(id));
+    }
+
+    public static Employee employee(final long id, final User user) {
+        return new Employee(
+                id,
+                user,
+                Set.of(),
+                new Salary(
+                        Money.of(BigDecimal.valueOf(1000), UAH),
+                        SalaryPeriod.MONTHLY
+                )
+        );
     }
 
     public static Trainer trainer(final long id) {
-        return trainer(id, Set.of(Specialization.YOGA), Set.of(Trainer.Audience.WOMEN));
+        return trainer(id, Set.of(Specialization.YOGA), Set.of(Audience.WOMEN));
     }
 
     public static Trainer trainer(
             final long id,
             final Set<Specialization> specializations,
-            final Set<Trainer.Audience> audiences
+            final Set<Audience> audiences
     ) {
         return new Trainer(
                 id,
-                User.UserStatus.ACTIVE,
-                Set.of(),
-                Set.of(),
-                BigDecimal.valueOf(1500),
+                employee(id),
                 specializations,
                 audiences,
-                BigDecimal.valueOf(20)
+                Money.of(BigDecimal.valueOf(20), UAH)
         );
-    }
-
-    public static Trainee trainee(final long id) {
-        return new Trainee(id, User.UserStatus.ACTIVE, Set.of(), limitedPlan(id));
-    }
-
-    public static Training training(final long id) {
-        return training(id, trainee(id));
     }
 
     public static Training training(final long id, final Trainee trainee) {
         final Instant startedAt = Instant.parse("2025-01-01T10:00:00Z");
         return training(id, trainer(id), trainee, startedAt, startedAt.plusSeconds(3600));
-    }
-
-    public static Training training(
-            final long id,
-            final Trainer trainer,
-            final Instant startedAt,
-            final Instant finishedAt
-    ) {
-        return training(id, trainer, trainee(id), startedAt, finishedAt);
     }
 
     public static Training training(
@@ -120,12 +122,20 @@ public final class EntityFixtures {
         return new Profile(id, user, "First", "Last", null, LocalDate.of(1990, 1, 1), null, null);
     }
 
+    public static Account account(final long id) {
+        return account(id, "provider-" + id, user(id));
+    }
+
+    public static Account account(final long id, final String providerId, final User user) {
+        return new Account(id, providerId, true, user);
+    }
+
     public static EmailAccount emailAccount(final long id) {
         return emailAccount(id, "user" + id + "@gym.com", user(id));
     }
 
     public static EmailAccount emailAccount(final long id, final String email, final User user) {
-        return new EmailAccount(id, email, true, user);
+        return new EmailAccount(id, account(id, email, user));
     }
 
     public static PasswordAccount passwordAccount(final long id) {
@@ -133,7 +143,7 @@ public final class EntityFixtures {
     }
 
     public static PasswordAccount passwordAccount(final long id, final String login, final User user) {
-        return new PasswordAccount(id, login, true, user, "hashed-password");
+        return new PasswordAccount(id, account(id, login, user), "hashed-password");
     }
 
     public static OAuthAccount oAuthAccount(final long id) {
@@ -146,15 +156,7 @@ public final class EntityFixtures {
             final String issuer,
             final User user
     ) {
-        return new OAuthAccount(id, subject, true, user, issuer);
-    }
-
-    public static LimitedMembershipPlan limitedPlan(final long id) {
-        return limitedPlan(id, 10);
-    }
-
-    public static LimitedMembershipPlan limitedPlan(final long id, final int remaining) {
-        return new LimitedMembershipPlan(id, "plan-" + id, "description", BigDecimal.TEN, remaining);
+        return new OAuthAccount(id, account(id, subject, user), issuer);
     }
 
 }

@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "createdAt": "2023-01-01T00:00:00Z",
+    "updatedAt": null,
+    "userId": 1,
+    "firstName": "Volodymyr",
+    "lastName": "Zhurakivskyi",
+    "biography": "Software Engineer",
+    "birthDate": "2007-07-27",
+    "avatarUrl": null,
+    "address": "Ivano-Frankivsk, Ivano-Frankivsk Oblast"
+  },
+  {
+    "id": 2,
+    "createdAt": "2023-02-15T09:35:00Z",
+    "updatedAt": null,
+    "userId": 2,
+    "firstName": "Oleksandr",
+    "lastName": "Cherniak",
+    "biography": "Fitness enthusiast",
+    "birthDate": "1995-03-14",
+    "avatarUrl": null,
+    "address": "Kalush, Ivano-Frankivsk Oblast"
+  },
+  {
+    "id": 3,
+    "createdAt": "2023-05-20T15:00:00Z",
+    "updatedAt": "2023-06-11T10:00:00Z",
+    "userId": 3,
+    "firstName": "Andrii",
+    "lastName": "Kovalchuk",
+    "biography": "Professional fitness trainer",
+    "birthDate": "1990-11-08",
+    "avatarUrl": null,
+    "address": "Ivano-Frankivsk, Ivano-Frankivsk Oblast"
+  },
+  {
+    "id": 4,
+    "createdAt": "2023-08-12T08:30:00Z",
+    "updatedAt": "2023-09-02T12:15:00Z",
+    "userId": 4,
+    "firstName": "Maksym",
+    "lastName": "Melnyk",
+    "biography": "Sports and running enthusiast",
+    "birthDate": "1988-06-22",
+    "avatarUrl": null,
+    "address": "Krykhivtsi, Ivano-Frankivsk Oblast"
+  },
+  {
+    "id": 5,
+    "createdAt": "2024-01-05T12:10:00Z",
+    "updatedAt": null,
+    "userId": 5,
+    "firstName": "Dmytro",
+    "lastName": "Bondarenko",
+    "biography": "Strength training enthusiast",
+    "birthDate": "1998-09-17",
+    "avatarUrl": null,
+    "address": "Tysmenytsia, Ivano-Frankivsk Oblast"
+  },
+  {
+    "id": 6,
+    "createdAt": "2024-07-18T17:30:00Z",
+    "updatedAt": "2024-08-03T09:45:00Z",
+    "userId": 6,
+    "firstName": "Taras",
+    "lastName": "Moroz",
+    "biography": "Healthy lifestyle enthusiast and fitness trainer",
+    "birthDate": "1992-12-03",
+    "avatarUrl": null,
+    "address": "Ivano-Frankivsk, Ivano-Frankivsk Oblast"
+  }
+]

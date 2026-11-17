@@ -1,33 +1,37 @@
 package com.zhurakv.gym_crm.core.models.entities.account;
 
-import com.zhurakv.gym_crm.core.models.entities.user.User;
+import com.zhurakv.gym_crm.core.models.entities.AbstractEntity;
 
 import java.time.Instant;
 
-public class EmailAccount extends Account {
+public class EmailAccount extends AbstractEntity<Long> {
+
+    private final Account account;
 
     public EmailAccount(
             final Long id,
             final Instant createdAt,
             final Instant updatedAt,
-            final String providerId,
-            final boolean verified,
-            final User user
+            final Account account
     ) {
-        super(id, createdAt, updatedAt, providerId, verified, user);
+        super(id, createdAt, updatedAt);
+        this.account = account;
     }
 
     public EmailAccount(
             final Long id,
-            final String providerId,
-            final boolean verified,
-            final User user
+            final Account account
     ) {
-        super(id, providerId, verified, user);
+        super(id);
+        this.account = account;
+    }
+
+    public Account account() {
+        return this.account;
     }
 
     public String email() {
-        return this.providerId();
+        return this.account.providerId();
     }
 
     public String domain() {

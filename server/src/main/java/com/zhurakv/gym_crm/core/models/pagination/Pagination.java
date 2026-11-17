@@ -11,4 +11,22 @@ public interface Pagination {
     @Positive
     int length();
 
+    static Pagination all() {
+        return Pagination.of(0, Integer.MAX_VALUE);
+    }
+
+    static Pagination of(final long offset, final int length) {
+        return new Pagination() {
+            @Override
+            public long offset() {
+                return offset;
+            }
+
+            @Override
+            public int length() {
+                return length;
+            }
+        };
+    }
+
 }

@@ -2,6 +2,7 @@ package com.zhurakv.gym_crm.infrastructure.repositories.in_memory.account;
 
 import com.zhurakv.gym_crm.core.models.entities.account.Account;
 import com.zhurakv.gym_crm.core.models.entities.account.PasswordAccount;
+import com.zhurakv.gym_crm.core.models.entities.user.User;
 import com.zhurakv.gym_crm.core.repositories.account.PasswordAccountRepositoryWriter;
 import com.zhurakv.gym_crm.infrastructure.repositories.in_memory.InMemoryRepositoryWriter;
 import org.springframework.stereotype.Service;
@@ -18,37 +19,32 @@ public class InMemoryPasswordAccountRepositoryWriter
     @Override
     public PasswordAccount save(final PasswordAccount entity) {
         final Storage<Long, PasswordAccount> passwordAccountStorage = this.storage();
-        final Storage<Long, Account> accountStorage = this.storage(Account.class);
 
         this.requireUnique(passwordAccountStorage, entity.id());
 
-        this.put(accountStorage, entity);
-
+        this.cascade(entity);
         return this.put(passwordAccountStorage, entity);
     }
 
     @Override
     public PasswordAccount update(final PasswordAccount entity) {
         final Storage<Long, PasswordAccount> passwordAccountStorage = this.storage();
-        final Storage<Long, Account> accountStorage = this.storage(Account.class);
 
         this.requireExists(passwordAccountStorage, entity.id());
 
-        this.put(accountStorage, entity);
-
+        this.cascade(entity);
         return this.put(passwordAccountStorage, entity);
     }
 
-    @Override
-    public PasswordAccount delete(final Long id) {
-        final Storage<Long, PasswordAccount> passwordAccountStorage = this.storage();
+    private void cascade(final PasswordAccount passwordAccount) {
         final Storage<Long, Account> accountStorage = this.storage(Account.class);
+        final Storage<Long, User> userStorage = this.storage(User.class);
 
-        this.requireExists(passwordAccountStorage, id);
+        final Account account = passwordAccount.account();
+        final User user = account.user();
 
-        accountStorage.remove(id);
-
-        return passwordAccountStorage.remove(id);
+        userStorage.put(user.id(), user);
+        accountStorage.put(account.id(), account);
     }
 
 }

@@ -1,39 +1,32 @@
 package com.zhurakv.gym_crm.core.models.entities.trainer;
 
-import com.zhurakv.gym_crm.core.models.entities.role.Role;
+import com.zhurakv.gym_crm.core.models.entities.AbstractEntity;
 import com.zhurakv.gym_crm.core.models.entities.employee.Employee;
-import com.zhurakv.gym_crm.core.models.period.Period;
+import com.zhurakv.gym_crm.core.models.money.Money;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.Set;
 
-public class Trainer extends Employee {
+public class Trainer extends AbstractEntity<Long> {
 
-    public enum Audience {
-        MEN,
-        WOMEN,
-        CHILDREN,
-    }
-
+    private final Employee employee;
     private Set<Specialization> specializations;
     private Set<Audience> audiences;
-    private BigDecimal hourlyRate;
+    private Money hourlyRate;
 
     public Trainer(
             final Long id,
             final Instant createdAt,
             final Instant updatedAt,
-            final UserStatus status,
-            final Set<Role> roles,
-            final Set<Period> workPeriods,
-            final BigDecimal salary,
-            final BigDecimal hourlyRate,
+            final Employee employee,
             final Set<Specialization> specializations,
-            final Set<Audience> audiences
+            final Set<Audience> audiences,
+            final Money hourlyRate
     ) {
-        super(id, createdAt, updatedAt, status, roles, workPeriods, salary);
+        super(id, createdAt, updatedAt);
+        this.employee = employee;
         this.specializations = specializations;
         this.audiences = audiences;
         this.hourlyRate = hourlyRate;
@@ -41,18 +34,20 @@ public class Trainer extends Employee {
 
     public Trainer(
             final Long id,
-            final UserStatus status,
-            final Set<Role> roles,
-            final Set<Period> workPeriods,
-            final BigDecimal salary,
+            final Employee employee,
             final Set<Specialization> specializations,
             final Set<Audience> audiences,
-            final BigDecimal hourlyRate
+            final Money hourlyRate
     ) {
-        super(id, status, roles, workPeriods, salary);
+        super(id);
+        this.employee = employee;
         this.specializations = specializations;
         this.audiences = audiences;
         this.hourlyRate = hourlyRate;
+    }
+
+    public Employee employee() {
+        return this.employee;
     }
 
     public Set<Specialization> specializations() {
@@ -73,11 +68,11 @@ public class Trainer extends Employee {
         return Collections.unmodifiableSet(this.audiences);
     }
 
-    public BigDecimal hourlyRate() {
+    public Money hourlyRate() {
         return this.hourlyRate;
     }
 
-    public BigDecimal setHourlyRate(final BigDecimal hourlyRate) {
+    public Money setHourlyRate(final Money hourlyRate) {
         this.hourlyRate = hourlyRate;
         return this.hourlyRate;
     }

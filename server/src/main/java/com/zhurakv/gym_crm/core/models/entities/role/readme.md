@@ -1,6 +1,6 @@
 # Role
 
-Named group of [`Permission`](../permission/readme.md)s assigned to [`User`](../user/readme.md)s.
+Named group of [`Policy`](../permission/readme.md)s assigned to [`User`](../user/readme.md)s.
 
 **Extends:** `AbstractEntity<Long>`
 
@@ -12,5 +12,5 @@ Named group of [`Permission`](../permission/readme.md)s assigned to [`User`](../
 | `permissions` | `Set<Permission>` | No | Permissions granted by the role; returned as an unmodifiable set. |
 
 ## Relationships
-- `Role` → many [`Permission`](../permission/readme.md)
+- `Role` → many [`Policy`](../permission/readme.md)
 - [`User`](../user/readme.md) → many `Role`

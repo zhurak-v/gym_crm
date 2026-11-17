@@ -15,7 +15,7 @@ AbstractRepository<ID, E>
 ### InMemoryRepository
 
 - Holds a global `StorageProvider` with **one `Storage` per entity type**. Every repository instance working with
-  the same entity type shares the same storage (e.g. a reader and a writer of `Permission`).
+  the same entity type shares the same storage (e.g. a reader and a writer of `Policy`).
 - `storage()` — storage of the repository's own entity type.
 - `storage(Class)` — storage of another entity type (used to keep parent-type storages in sync).
 

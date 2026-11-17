@@ -2,17 +2,18 @@ package com.zhurakv.gym_crm.infrastructure.repositories.in_memory.account;
 
 import com.zhurakv.gym_crm.core.models.entities.account.OAuthAccount;
 import com.zhurakv.gym_crm.core.repositories.account.OAuthAccountRepositoryReader;
+import com.zhurakv.gym_crm.infrastructure.repositories.in_memory.InMemoryRepositoryReader;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
 @Service
 public class InMemoryOAuthAccountRepositoryReader
-        extends InMemoryAccountRepositoryReader<OAuthAccount>
+        extends InMemoryRepositoryReader<Long, OAuthAccount>
         implements OAuthAccountRepositoryReader {
 
     public InMemoryOAuthAccountRepositoryReader() {
-        super(OAuthAccount.class);
+        super(Long.class, OAuthAccount.class);
     }
 
     @Override
@@ -25,4 +26,5 @@ public class InMemoryOAuthAccountRepositoryReader
                 .filter(a -> a.issuer().equals(issuer))
                 .findFirst();
     }
+
 }

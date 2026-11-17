@@ -17,6 +17,8 @@ class InMemoryTrainerRepositoryWriterTest extends InMemoryRepositoryWriterContra
 
     private final InMemoryTrainerRepositoryWriter writer = new InMemoryTrainerRepositoryWriter();
     private final InMemoryTrainerRepositoryReader reader = new InMemoryTrainerRepositoryReader();
+    private final InMemoryEmployeeRepositoryReader employeeReader = new InMemoryEmployeeRepositoryReader();
+    private final InMemoryUserRepositoryReader userReader = new InMemoryUserRepositoryReader();
 
     @Override
     protected RepositoryWriter<Long, Trainer> writer() {
@@ -39,10 +41,10 @@ class InMemoryTrainerRepositoryWriterTest extends InMemoryRepositoryWriterContra
     }
 
     @Override
-    protected List<RepositoryReader<Long, ?>> parentReaders() {
+    protected List<Nested<Trainer, ?>> nested() {
         return List.of(
-                new InMemoryEmployeeRepositoryReader<>(Employee.class),
-                new InMemoryUserRepositoryReader<>(User.class)
+                new Nested<Trainer, Employee>(Trainer::employee, this.employeeReader),
+                new Nested<Trainer, User>(t -> t.employee().user(), this.userReader)
         );
     }
 

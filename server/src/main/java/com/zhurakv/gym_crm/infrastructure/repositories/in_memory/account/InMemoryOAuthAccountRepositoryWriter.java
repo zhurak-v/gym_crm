@@ -2,6 +2,7 @@ package com.zhurakv.gym_crm.infrastructure.repositories.in_memory.account;
 
 import com.zhurakv.gym_crm.core.models.entities.account.Account;
 import com.zhurakv.gym_crm.core.models.entities.account.OAuthAccount;
+import com.zhurakv.gym_crm.core.models.entities.user.User;
 import com.zhurakv.gym_crm.core.repositories.account.OAuthAccountRepositoryWriter;
 import com.zhurakv.gym_crm.infrastructure.repositories.in_memory.InMemoryRepositoryWriter;
 import org.springframework.stereotype.Service;
@@ -18,37 +19,32 @@ public class InMemoryOAuthAccountRepositoryWriter
     @Override
     public OAuthAccount save(final OAuthAccount entity) {
         final Storage<Long, OAuthAccount> oAuthAccountStorage = this.storage();
-        final Storage<Long, Account> accountStorage = this.storage(Account.class);
 
         this.requireUnique(oAuthAccountStorage, entity.id());
 
-        this.put(accountStorage, entity);
-
+        this.cascade(entity);
         return this.put(oAuthAccountStorage, entity);
     }
 
     @Override
     public OAuthAccount update(final OAuthAccount entity) {
         final Storage<Long, OAuthAccount> oAuthAccountStorage = this.storage();
-        final Storage<Long, Account> accountStorage = this.storage(Account.class);
 
         this.requireExists(oAuthAccountStorage, entity.id());
 
-        this.put(accountStorage, entity);
-
+        this.cascade(entity);
         return this.put(oAuthAccountStorage, entity);
     }
 
-    @Override
-    public OAuthAccount delete(final Long id) {
-        final Storage<Long, OAuthAccount> oAuthAccountStorage = this.storage();
+    private void cascade(final OAuthAccount oAuthAccount) {
         final Storage<Long, Account> accountStorage = this.storage(Account.class);
+        final Storage<Long, User> userStorage = this.storage(User.class);
 
-        this.requireExists(oAuthAccountStorage, id);
+        final Account account = oAuthAccount.account();
+        final User user = account.user();
 
-        accountStorage.remove(id);
-
-        return oAuthAccountStorage.remove(id);
+        userStorage.put(user.id(), user);
+        accountStorage.put(account.id(), account);
     }
 
 }

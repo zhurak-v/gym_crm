@@ -9,8 +9,8 @@ import static com.zhurakv.gym_crm.infrastructure.repositories.in_memory.EntityFi
 
 class InMemoryUserRepositoryWriterTest extends InMemoryRepositoryWriterContract<User> {
 
-    private final InMemoryUserRepositoryWriter<User> writer = new InMemoryUserRepositoryWriter<>(User.class);
-    private final InMemoryUserRepositoryReader<User> reader = new InMemoryUserRepositoryReader<>(User.class);
+    private final InMemoryUserRepositoryWriter writer = new InMemoryUserRepositoryWriter();
+    private final InMemoryUserRepositoryReader reader = new InMemoryUserRepositoryReader();
 
     @Override
     protected RepositoryWriter<Long, User> writer() {
