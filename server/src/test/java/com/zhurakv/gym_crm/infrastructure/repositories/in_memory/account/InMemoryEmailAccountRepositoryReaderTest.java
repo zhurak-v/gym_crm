@@ -1,18 +1,15 @@
 package com.zhurakv.gym_crm.infrastructure.repositories.in_memory.account;
 
-import com.zhurakv.gym_crm.core.models.entities.account.Account;
 import com.zhurakv.gym_crm.core.models.entities.account.EmailAccount;
-import com.zhurakv.gym_crm.core.models.entities.account.PasswordAccount;
-import com.zhurakv.gym_crm.core.models.entities.user.User;
 import com.zhurakv.gym_crm.core.repositories.RepositoryReader;
 import com.zhurakv.gym_crm.infrastructure.repositories.in_memory.InMemoryRepositoryReaderContract;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Optional;
 
 import static com.zhurakv.gym_crm.infrastructure.repositories.in_memory.EntityFixtures.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class InMemoryEmailAccountRepositoryReaderTest extends InMemoryRepositoryReaderContract<EmailAccount> {
 
@@ -68,31 +65,15 @@ class InMemoryEmailAccountRepositoryReaderTest extends InMemoryRepositoryReaderC
     }
 
     @Test
-    void findByProviderIdAndFindByEmailIgnoreAccountsOfOtherTypes() {
+    void findByEmailIgnoresAccountsOfOtherTypes() {
         // Arrange
         this.passwordWriter.save(passwordAccount(1L, "shared@gym.com", user(1L)));
 
         // Act
-        final Optional<EmailAccount> foundByProviderId = this.reader.findByProviderId("shared@gym.com");
-        final Optional<EmailAccount> foundByEmail = this.reader.findByEmail("shared@gym.com");
+        final Optional<EmailAccount> found = this.reader.findByEmail("shared@gym.com");
 
         // Assert
-        assertTrue(foundByProviderId.isEmpty());
-        assertTrue(foundByEmail.isEmpty());
-    }
-
-    @Test
-    void findAccountsByUserReturnsUserAccountsOfAllTypes() {
-        // Arrange
-        final User owner = user(100L);
-        final EmailAccount email = this.writer.save(emailAccount(1L, "owner@gym.com", owner));
-        final PasswordAccount password = this.passwordWriter.save(passwordAccount(2L, "owner", owner));
-
-        // Act
-        final List<Account> accounts = this.reader.findAccountsByUser(100L);
-
-        // Assert
-        assertEquals(List.of(email, password), accounts);
+        assertTrue(found.isEmpty());
     }
 
 }

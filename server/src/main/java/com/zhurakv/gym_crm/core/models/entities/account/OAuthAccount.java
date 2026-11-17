@@ -1,39 +1,43 @@
 package com.zhurakv.gym_crm.core.models.entities.account;
 
+import com.zhurakv.gym_crm.core.models.entities.AbstractEntity;
 import com.zhurakv.gym_crm.core.models.entities.user.User;
 
 import java.time.Instant;
 
-public class OAuthAccount extends Account {
+public class OAuthAccount extends AbstractEntity<Long> {
 
+    private final Account account;
     private final String issuer;
 
     public OAuthAccount(
             final Long id,
             final Instant createdAt,
             final Instant updatedAt,
-            final String providerId,
-            final boolean verified,
-            final User user,
+            final Account account,
             final String issuer
     ) {
-        super(id, createdAt, updatedAt, providerId, verified, user);
+        super(id, createdAt, updatedAt);
+        this.account = account;
         this.issuer = issuer;
     }
 
     public OAuthAccount(
             final Long id,
-            final String providerId,
-            final boolean verified,
-            final User user,
+            final Account account,
             final String issuer
     ) {
-        super(id, providerId, verified, user);
+        super(id);
+        this.account = account;
         this.issuer = issuer;
     }
 
+    public Account account() {
+        return this.account;
+    }
+
     public String subject() {
-        return this.providerId();
+        return this.account.providerId();
     }
 
     public String issuer() {

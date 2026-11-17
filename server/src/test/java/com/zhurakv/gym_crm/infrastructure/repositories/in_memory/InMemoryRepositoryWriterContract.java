@@ -8,20 +8,47 @@ import com.zhurakv.gym_crm.core.repositories.RepositoryWriter;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Common behavior every {@link RepositoryWriter} implementation must satisfy.
  * <p>
- * Writers of subtype entities also keep the storages of their parent types in sync
- * (e.g. a saved {@code Trainer} is visible as an {@code Employee} and a {@code User}).
- * Such parent storages are declared via {@link #parentReaders()}.
+ * Two relations between entities are supported:
+ * <ul>
+ *     <li>Inheritance: writers of subtype entities keep the storages of their parent types in sync
+ *     (the same instance is stored under the same id). Parent storages are declared via
+ *     {@link #parentReaders()}, and deleting the entity also removes it from them.</li>
+ *     <li>Composition: writers of entities that contain other entities upsert those nested entities
+ *     into their own storages. Nested entities are declared via {@link #nested()}, and deleting
+ *     the owner never deletes them.</li>
+ * </ul>
  *
  * @param <E> entity type served by the writer under test
  */
 public abstract class InMemoryRepositoryWriterContract<E extends Entity<Long>>
         extends InMemoryRepositoryTestSupport {
+
+    /**
+     * Describes where a nested entity of an owner {@code T} must be visible.
+     */
+    public record Nested<T, N extends Entity<Long>>(
+            Function<T, N> extractor,
+            RepositoryReader<Long, N> reader
+    ) {
+
+        void assertStored(final T owner) {
+            final N expected = this.extractor().apply(owner);
+            assertSame(expected, this.reader().find(expected.id()).orElseThrow());
+        }
+
+        void assertAbsent(final T owner) {
+            final N nested = this.extractor().apply(owner);
+            assertFalse(this.reader().exists(nested.id()));
+        }
+
+    }
 
     protected abstract RepositoryWriter<Long, E> writer();
 
@@ -30,6 +57,10 @@ public abstract class InMemoryRepositoryWriterContract<E extends Entity<Long>>
     protected abstract Class<E> expectedEntityType();
 
     protected abstract E newEntity(long id);
+
+    protected List<Nested<E, ?>> nested() {
+        return List.of();
+    }
 
     protected List<RepositoryReader<Long, ?>> parentReaders() {
         return List.of();
@@ -160,6 +191,8 @@ public abstract class InMemoryRepositoryWriterContract<E extends Entity<Long>>
         assertEquals(this.expectedMessage(1L, "does not exist"), exception.getMessage());
     }
 
+    // ---- Inheritance: parent storages ----
+
     @Test
     void saveStoresEntityInParentStorages() {
         // Arrange
@@ -221,6 +254,72 @@ public abstract class InMemoryRepositoryWriterContract<E extends Entity<Long>>
 
         // Assert
         this.parentReaders().forEach(parent -> assertFalse(parent.exists(1L)));
+    }
+
+    // ---- Composition: nested entities ----
+
+    @Test
+    void saveStoresNestedEntitiesInTheirStorages() {
+        // Arrange
+        final E entity = this.newEntity(1L);
+
+        // Act
+        this.writer().save(entity);
+
+        // Assert
+        this.nested().forEach(nested -> nested.assertStored(entity));
+    }
+
+    @Test
+    void saveWithDuplicateIdDoesNotOverwriteNestedEntities() {
+        // Arrange
+        final E original = this.newEntity(1L);
+        this.writer().save(original);
+        final E duplicate = this.newEntity(1L);
+
+        // Act
+        assertThrows(ConflictException.class, () -> this.writer().save(duplicate));
+
+        // Assert
+        this.nested().forEach(nested -> nested.assertStored(original));
+    }
+
+    @Test
+    void updateReplacesNestedEntitiesInTheirStorages() {
+        // Arrange
+        this.writer().save(this.newEntity(1L));
+        final E updated = this.newEntity(1L);
+
+        // Act
+        this.writer().update(updated);
+
+        // Assert
+        this.nested().forEach(nested -> nested.assertStored(updated));
+    }
+
+    @Test
+    void updateOfMissingEntityDoesNotCreateNestedEntities() {
+        // Arrange
+        final E missing = this.newEntity(1L);
+
+        // Act
+        assertThrows(NotFoundException.class, () -> this.writer().update(missing));
+
+        // Assert
+        this.nested().forEach(nested -> nested.assertAbsent(missing));
+    }
+
+    @Test
+    void deleteKeepsNestedEntities() {
+        // Arrange
+        final E entity = this.newEntity(1L);
+        this.writer().save(entity);
+
+        // Act
+        this.writer().delete(1L);
+
+        // Assert
+        this.nested().forEach(nested -> nested.assertStored(entity));
     }
 
     private String expectedMessage(final long id, final String reason) {

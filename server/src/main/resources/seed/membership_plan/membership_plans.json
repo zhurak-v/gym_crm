@@ -1,0 +1,13 @@
+[
+  {
+    "id": 1,
+    "createdAt": "2023-01-01T00:00:00Z",
+    "updatedAt": null,
+    "name": "Limited",
+    "description": "Limited access with a fixed number of training sessions",
+    "price": {
+        "amount": 1200,
+        "currency": "UAH"
+    }
+  }
+]

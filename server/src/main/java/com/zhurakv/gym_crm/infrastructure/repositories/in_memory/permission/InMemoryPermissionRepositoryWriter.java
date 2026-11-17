@@ -15,4 +15,6 @@ public final class InMemoryPermissionRepositoryWriter
         super(Long.class, Permission.class);
     }
 
+
+
 }

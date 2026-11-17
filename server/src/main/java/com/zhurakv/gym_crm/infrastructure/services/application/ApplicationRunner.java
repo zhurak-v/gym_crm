@@ -20,7 +20,7 @@ public class ApplicationRunner {
         this.configClass = ApplicationConfiguration.class;
     }
 
-    public static void run(final String[] args) {
+    public static void run(final String[] args, final Class<?> target) {
         final ApplicationRunner runner = ApplicationRunnerHolder.INSTANCE;
 
         if (!runner.running.compareAndSet(false, true)) {

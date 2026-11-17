@@ -1,11 +1,12 @@
 package com.zhurakv.gym_crm.core.models.entities.membership_plan;
 
-import java.math.BigDecimal;
+import com.zhurakv.gym_crm.core.models.money.Money;
+
 import java.time.Instant;
 
-public class LimitedMembershipPlan extends MembershipPlan {
+public final class LimitedMembershipPlan extends MembershipPlan {
 
-    private int remaining;
+    private int limit;
 
     public LimitedMembershipPlan(
             final Long id,
@@ -13,45 +14,31 @@ public class LimitedMembershipPlan extends MembershipPlan {
             final Instant updatedAt,
             final String name,
             final String description,
-            final BigDecimal price,
-            final int remaining
+            final Money price,
+            final int limit
     ) {
         super(id, createdAt, updatedAt, name, description, price);
-        this.remaining = remaining;
+        this.limit = limit;
     }
 
     public LimitedMembershipPlan(
             final Long id,
             final String name,
             final String description,
-            final BigDecimal price,
-            final int remaining
+            final Money price,
+            final int limit
     ) {
         super(id, name, description, price);
-        this.remaining = remaining;
+        this.limit = limit;
     }
 
-    public int remaining() {
-        return this.remaining;
+    public int limit() {
+        return this.limit;
     }
 
-    public int setRemaining(final int remaining) {
-        this.remaining = remaining;
-        return this.remaining;
-    }
-
-    @Override
-    public boolean active() {
-        return this.remaining > 0;
-    }
-
-    @Override
-    public boolean use() {
-        if (this.active()) {
-            this.remaining -= 1;
-            return true;
-        }
-        return false;
+    public int setLimit(final int limit) {
+        this.limit = limit;
+        return this.limit;
     }
 
 }

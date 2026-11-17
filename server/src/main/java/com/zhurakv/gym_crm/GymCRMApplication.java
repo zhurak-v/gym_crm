@@ -5,7 +5,7 @@ import com.zhurakv.gym_crm.infrastructure.services.application.ApplicationRunner
 public class GymCRMApplication {
 
     public static void main(final String[] args) {
-        ApplicationRunner.run(args);
+        ApplicationRunner.run(args, GymCRMApplication.class);
     }
 
 }

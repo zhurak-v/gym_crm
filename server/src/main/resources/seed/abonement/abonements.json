@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "createdAt": "2023-01-01T00:00:00Z",
+    "updatedAt": null,
+    "traineeId": 1,
+    "membershipPlanId": 1
+  },
+  {
+    "id": 2,
+    "createdAt": "2023-02-15T09:35:00Z",
+    "updatedAt": null,
+    "traineeId": 2,
+    "membershipPlanId": 1
+  },
+  {
+    "id": 3,
+    "createdAt": "2023-08-12T08:30:00Z",
+    "updatedAt": "2023-09-02T12:15:00Z",
+    "traineeId": 3,
+    "membershipPlanId": 1
+  },
+  {
+    "id": 4,
+    "createdAt": "2024-01-05T12:10:00Z",
+    "updatedAt": null,
+    "traineeId": 4,
+    "membershipPlanId": 1
+  }
+]

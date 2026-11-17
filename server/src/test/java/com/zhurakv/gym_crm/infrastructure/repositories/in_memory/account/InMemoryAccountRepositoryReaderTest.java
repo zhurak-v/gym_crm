@@ -15,13 +15,10 @@ import java.util.Optional;
 import static com.zhurakv.gym_crm.infrastructure.repositories.in_memory.EntityFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * {@code Account} has no dedicated writer, so its storage is populated through account subtype writers.
- */
 class InMemoryAccountRepositoryReaderTest extends InMemoryRepositoryReaderContract<Account> {
 
-    private final InMemoryAccountRepositoryReader<Account> reader =
-            new InMemoryAccountRepositoryReader<>(Account.class);
+    private final InMemoryAccountRepositoryReader reader = new InMemoryAccountRepositoryReader();
+    private final InMemoryAccountRepositoryWriter writer = new InMemoryAccountRepositoryWriter();
     private final InMemoryEmailAccountRepositoryWriter emailWriter = new InMemoryEmailAccountRepositoryWriter();
     private final InMemoryPasswordAccountRepositoryWriter passwordWriter =
             new InMemoryPasswordAccountRepositoryWriter();
@@ -39,12 +36,12 @@ class InMemoryAccountRepositoryReaderTest extends InMemoryRepositoryReaderContra
 
     @Override
     protected Account newEntity(final long id) {
-        return emailAccount(id);
+        return account(id);
     }
 
     @Override
     protected void persist(final Account entity) {
-        this.emailWriter.save((EmailAccount) entity);
+        this.writer.save(entity);
     }
 
     @Test
@@ -55,14 +52,14 @@ class InMemoryAccountRepositoryReaderTest extends InMemoryRepositoryReaderContra
         final OAuthAccount oAuth = this.oAuthWriter.save(oAuthAccount(3L));
 
         // Act
-        final Optional<Account> foundEmail = this.reader.findByProviderId(email.providerId());
-        final Optional<Account> foundPassword = this.reader.findByProviderId(password.providerId());
-        final Optional<Account> foundOAuth = this.reader.findByProviderId(oAuth.providerId());
+        final Optional<Account> foundEmail = this.reader.findByProviderId(email.email());
+        final Optional<Account> foundPassword = this.reader.findByProviderId(password.login());
+        final Optional<Account> foundOAuth = this.reader.findByProviderId(oAuth.subject());
 
         // Assert
-        assertSame(email, foundEmail.orElseThrow());
-        assertSame(password, foundPassword.orElseThrow());
-        assertSame(oAuth, foundOAuth.orElseThrow());
+        assertSame(email.account(), foundEmail.orElseThrow());
+        assertSame(password.account(), foundPassword.orElseThrow());
+        assertSame(oAuth.account(), foundOAuth.orElseThrow());
     }
 
     @Test
@@ -89,7 +86,7 @@ class InMemoryAccountRepositoryReaderTest extends InMemoryRepositoryReaderContra
         final List<Account> accounts = this.reader.findAccountsByUser(100L);
 
         // Assert
-        assertEquals(List.of(email, password), accounts);
+        assertEquals(List.of(email.account(), password.account()), accounts);
     }
 
     @Test

@@ -1,77 +1,54 @@
 package com.zhurakv.gym_crm.core.models.period;
 
-import com.zhurakv.gym_crm.core.models.entities.AbstractEntity;
-
-import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Objects;
 
-public class Period extends AbstractEntity<Long> {
+public record Period(
+        LocalDate startDate,
+        LocalDate endDate
+) {
+    public Period {
+        Objects.requireNonNull(startDate, "startDate must not be null");
 
-    private final LocalDate startDate;
-    private LocalDate endDate;
-
-    public Period(
-            final Long id,
-            final Instant createdAt,
-            final Instant updatedAt,
-            final LocalDate startDate,
-            final LocalDate endDate
-    ) {
-        super(id, createdAt, updatedAt);
-        this.startDate = startDate;
-        this.endDate = validateEnd(startDate, endDate);
+        if (endDate != null && endDate.isBefore(startDate)) {
+            throw new IllegalArgumentException(
+                    "endDate must not be before startDate"
+            );
+        }
     }
 
-    public Period(
-            final Long id,
-            final LocalDate startDate,
-            final LocalDate endDate
-    ) {
-        super(id);
-        this.startDate = startDate;
-        this.endDate = validateEnd(startDate, endDate);
-    }
-
-    public Period(final Long id, final LocalDate startDate) {
-        this(id, startDate, null);
-    }
-
-    public LocalDate startDate() {
-        return this.startDate;
-    }
-
-    public LocalDate endDate() {
-        return this.endDate;
+    public Period(final LocalDate startDate) {
+        this(startDate, null);
     }
 
     public boolean isOpen() {
         return this.endDate == null;
     }
 
-    public void close(final LocalDate endDate) {
-        this.endDate = validateEnd(this.startDate, endDate);
-        this.setUpdatedAt(Instant.now());
+    public Period close(final LocalDate endDate) {
+        Objects.requireNonNull(endDate, "endDate must not be null");
+        return new Period(this.startDate, endDate);
     }
 
     public boolean contains(final LocalDate date) {
+        Objects.requireNonNull(date, "date must not be null");
+
         return !date.isBefore(this.startDate)
                 && (this.endDate == null || !date.isAfter(this.endDate));
     }
 
     public boolean overlaps(final LocalDate from, final LocalDate to) {
-        final LocalDate end = this.endDate == null ? LocalDate.MAX : this.endDate;
-        return !from.isAfter(end) && !to.isBefore(this.startDate);
-    }
+        Objects.requireNonNull(from, "from must not be null");
+        Objects.requireNonNull(to, "to must not be null");
 
-    private static LocalDate validateEnd(
-            final LocalDate startDate,
-            final LocalDate endDate
-    ) {
-        if (endDate != null && endDate.isBefore(startDate)) {
+        if (to.isBefore(from)) {
             throw new IllegalArgumentException(
-                    "endDate must not be before startDate"
+                    "to must not be before from"
             );
         }
-        return endDate;
+
+        return (this.endDate == null || !from.isAfter(this.endDate))
+                && !to.isBefore(this.startDate);
     }
+
 }

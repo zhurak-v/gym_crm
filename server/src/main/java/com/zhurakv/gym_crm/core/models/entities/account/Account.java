@@ -11,7 +11,7 @@ public class Account extends AbstractEntity<Long> {
     private boolean verified;
     private final User user;
 
-    protected Account(
+    public Account(
             final Long id,
             final Instant createdAt,
             final Instant updatedAt,
@@ -25,7 +25,7 @@ public class Account extends AbstractEntity<Long> {
         this.user = user;
     }
 
-    protected Account(
+    public Account(
             final Long id,
             final String providerId,
             final boolean verified,

@@ -1,7 +1,7 @@
 package com.zhurakv.gym_crm.core.repositories.employee;
 
 import com.zhurakv.gym_crm.core.models.entities.employee.Employee;
-import com.zhurakv.gym_crm.core.repositories.user.UserRepositoryReader;
+import com.zhurakv.gym_crm.core.repositories.RepositoryReader;
 
-public interface EmployeeRepositoryReader<E extends Employee> extends UserRepositoryReader<E> {
+public interface EmployeeRepositoryReader extends RepositoryReader<Long, Employee> {
 }

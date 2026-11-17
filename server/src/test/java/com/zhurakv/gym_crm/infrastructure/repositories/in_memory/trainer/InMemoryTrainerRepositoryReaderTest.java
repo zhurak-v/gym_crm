@@ -1,8 +1,8 @@
 package com.zhurakv.gym_crm.infrastructure.repositories.in_memory.trainer;
 
+import com.zhurakv.gym_crm.core.models.entities.trainer.Audience;
 import com.zhurakv.gym_crm.core.models.entities.trainer.Specialization;
 import com.zhurakv.gym_crm.core.models.entities.trainer.Trainer;
-import com.zhurakv.gym_crm.core.models.entities.trainer.Trainer.Audience;
 import com.zhurakv.gym_crm.core.repositories.RepositoryReader;
 import com.zhurakv.gym_crm.infrastructure.repositories.in_memory.training.InMemoryTrainingRepositoryWriter;
 import com.zhurakv.gym_crm.infrastructure.repositories.in_memory.InMemoryRepositoryReaderContract;

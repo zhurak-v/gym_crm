@@ -2,9 +2,11 @@ package com.zhurakv.gym_crm.infrastructure.repositories.in_memory.account;
 
 import com.zhurakv.gym_crm.core.models.entities.account.Account;
 import com.zhurakv.gym_crm.core.models.entities.account.PasswordAccount;
+import com.zhurakv.gym_crm.core.models.entities.user.User;
 import com.zhurakv.gym_crm.core.repositories.RepositoryReader;
 import com.zhurakv.gym_crm.core.repositories.RepositoryWriter;
 import com.zhurakv.gym_crm.infrastructure.repositories.in_memory.InMemoryRepositoryWriterContract;
+import com.zhurakv.gym_crm.infrastructure.repositories.in_memory.user.InMemoryUserRepositoryReader;
 
 import java.util.List;
 
@@ -14,6 +16,8 @@ class InMemoryPasswordAccountRepositoryWriterTest extends InMemoryRepositoryWrit
 
     private final InMemoryPasswordAccountRepositoryWriter writer = new InMemoryPasswordAccountRepositoryWriter();
     private final InMemoryPasswordAccountRepositoryReader reader = new InMemoryPasswordAccountRepositoryReader();
+    private final InMemoryAccountRepositoryReader accountReader = new InMemoryAccountRepositoryReader();
+    private final InMemoryUserRepositoryReader userReader = new InMemoryUserRepositoryReader();
 
     @Override
     protected RepositoryWriter<Long, PasswordAccount> writer() {
@@ -36,8 +40,11 @@ class InMemoryPasswordAccountRepositoryWriterTest extends InMemoryRepositoryWrit
     }
 
     @Override
-    protected List<RepositoryReader<Long, ?>> parentReaders() {
-        return List.of(new InMemoryAccountRepositoryReader<>(Account.class));
+    protected List<Nested<PasswordAccount, ?>> nested() {
+        return List.of(
+                new Nested<PasswordAccount, Account>(PasswordAccount::account, this.accountReader),
+                new Nested<PasswordAccount, User>(a -> a.account().user(), this.userReader)
+        );
     }
 
 }

@@ -2,9 +2,12 @@ package com.zhurakv.gym_crm.infrastructure.repositories.in_memory.account;
 
 import com.zhurakv.gym_crm.core.models.entities.account.Account;
 import com.zhurakv.gym_crm.core.models.entities.account.EmailAccount;
+import com.zhurakv.gym_crm.core.models.entities.user.User;
 import com.zhurakv.gym_crm.core.repositories.account.EmailAccountRepositoryWriter;
 import com.zhurakv.gym_crm.infrastructure.repositories.in_memory.InMemoryRepositoryWriter;
+import org.springframework.stereotype.Service;
 
+@Service
 public class InMemoryEmailAccountRepositoryWriter
         extends InMemoryRepositoryWriter<Long, EmailAccount>
         implements EmailAccountRepositoryWriter {
@@ -16,37 +19,32 @@ public class InMemoryEmailAccountRepositoryWriter
     @Override
     public EmailAccount save(final EmailAccount entity) {
         final Storage<Long, EmailAccount> emailAccountStorage = this.storage();
-        final Storage<Long, Account> accountStorage = this.storage(Account.class);
 
         this.requireUnique(emailAccountStorage, entity.id());
 
-        this.put(accountStorage, entity);
-
+        this.cascade(entity);
         return this.put(emailAccountStorage, entity);
     }
 
     @Override
     public EmailAccount update(final EmailAccount entity) {
         final Storage<Long, EmailAccount> emailAccountStorage = this.storage();
-        final Storage<Long, Account> accountStorage = this.storage(Account.class);
 
         this.requireExists(emailAccountStorage, entity.id());
 
-        this.put(accountStorage, entity);
-
+        this.cascade(entity);
         return this.put(emailAccountStorage, entity);
     }
 
-    @Override
-    public EmailAccount delete(final Long id) {
-        final Storage<Long, EmailAccount> emailAccountStorage = this.storage();
+    private void cascade(final EmailAccount emailAccount) {
         final Storage<Long, Account> accountStorage = this.storage(Account.class);
+        final Storage<Long, User> userStorage = this.storage(User.class);
 
-        this.requireExists(emailAccountStorage, id);
+        final Account account = emailAccount.account();
+        final User user = account.user();
 
-        accountStorage.remove(id);
-
-        return emailAccountStorage.remove(id);
+        userStorage.put(user.id(), user);
+        accountStorage.put(account.id(), account);
     }
 
 }

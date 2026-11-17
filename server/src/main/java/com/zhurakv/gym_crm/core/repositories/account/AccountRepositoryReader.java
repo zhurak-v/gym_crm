@@ -7,10 +7,10 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Optional;
 
-public interface AccountRepositoryReader<A extends Account> extends RepositoryReader<Long, A> {
+public interface AccountRepositoryReader extends RepositoryReader<Long, Account> {
 
     @NotNull
-    Optional<A> findByProviderId(@NotNull final String providerId);
+    Optional<Account> findByProviderId(@NotNull final String providerId);
 
     @NotNull
     List<Account> findAccountsByUser(@NotNull final Long userId);
