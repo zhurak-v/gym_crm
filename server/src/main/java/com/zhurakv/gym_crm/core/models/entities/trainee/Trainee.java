@@ -1,7 +1,6 @@
 package com.zhurakv.gym_crm.core.models.entities.trainee;
 
 import com.zhurakv.gym_crm.core.models.entities.AbstractEntity;
-import com.zhurakv.gym_crm.core.models.entities.membership_plan.MembershipPlan;
 import com.zhurakv.gym_crm.core.models.entities.user.User;
 
 import java.time.Instant;

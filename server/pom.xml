@@ -11,7 +11,7 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <maven.compiler.release>17</maven.compiler.release>
+    <maven.compiler.release>21</maven.compiler.release>
     <spring.version>7.0.1</spring.version>
     <junit.version>5.11.0</junit.version>
     <jackson.version>2.21.8</jackson.version>
@@ -76,6 +76,12 @@
       <groupId>org.glassfish.expressly</groupId>
       <artifactId>expressly</artifactId>
       <version>6.0.0</version>
+    </dependency>
+
+    <dependency>
+      <groupId>de.mkammerer</groupId>
+      <artifactId>argon2-jvm</artifactId>
+      <version>2.12</version>
     </dependency>
 
   </dependencies>

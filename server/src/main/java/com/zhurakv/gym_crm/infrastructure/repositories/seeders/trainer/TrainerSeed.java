@@ -12,7 +12,7 @@ public record TrainerSeed(
         @NotNull Long id,
         @NotNull Instant createdAt,
         Instant updatedAt,
-        @NotNull Long employeeId,
+        @NotNull Long userId,
         Set<Specialization> specializations,
         Set<Audience> audiences,
         Money hourlyRate

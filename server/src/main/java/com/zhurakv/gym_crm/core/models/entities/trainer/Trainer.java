@@ -1,17 +1,16 @@
 package com.zhurakv.gym_crm.core.models.entities.trainer;
 
 import com.zhurakv.gym_crm.core.models.entities.AbstractEntity;
-import com.zhurakv.gym_crm.core.models.entities.employee.Employee;
+import com.zhurakv.gym_crm.core.models.entities.user.User;
 import com.zhurakv.gym_crm.core.models.money.Money;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.Set;
 
 public class Trainer extends AbstractEntity<Long> {
 
-    private final Employee employee;
+    private final User user;
     private Set<Specialization> specializations;
     private Set<Audience> audiences;
     private Money hourlyRate;
@@ -20,13 +19,13 @@ public class Trainer extends AbstractEntity<Long> {
             final Long id,
             final Instant createdAt,
             final Instant updatedAt,
-            final Employee employee,
+            final User user,
             final Set<Specialization> specializations,
             final Set<Audience> audiences,
             final Money hourlyRate
     ) {
         super(id, createdAt, updatedAt);
-        this.employee = employee;
+        this.user = user;
         this.specializations = specializations;
         this.audiences = audiences;
         this.hourlyRate = hourlyRate;
@@ -34,20 +33,20 @@ public class Trainer extends AbstractEntity<Long> {
 
     public Trainer(
             final Long id,
-            final Employee employee,
+            final User user,
             final Set<Specialization> specializations,
             final Set<Audience> audiences,
             final Money hourlyRate
     ) {
         super(id);
-        this.employee = employee;
+        this.user = user;
         this.specializations = specializations;
         this.audiences = audiences;
         this.hourlyRate = hourlyRate;
     }
 
-    public Employee employee() {
-        return this.employee;
+    public User user() {
+        return this.user;
     }
 
     public Set<Specialization> specializations() {

@@ -19,3 +19,11 @@ Tests use JUnit 5 and require a JDK 17+ (compiler, not only a JRE):
 cd server
 mvn test
 ```
+
+## Architecture
+N-layer structure under `com.zhurakv.gym_crm`:
+
+- `GymCRMApplication` – entry point; starts the Spring context.
+- `service` / `service/impl` – business logic (`TraineeService`, `TrainerService`, `TrainingService`, `UserService` for username/password generation).
+- `core/repositories` / `infrastructure/repositories/in_memory` – data access over shared in-memory storage with one namespace per entity; seeders load `resources/seed/*` on startup.
+- `core/models` – `User`, `Trainee`, `Trainer`, `Training`.
