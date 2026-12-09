@@ -11,4 +11,10 @@ public interface TrainingRepositoryReader extends RepositoryReader<Long, Trainin
     @NotNull
     List<Training> findByTrainee(@NotNull final Long id);
 
+    @NotNull
+    List<Training> findByTrainer(@NotNull final Long id);
+
+    @NotNull
+    List<Training> findByTrainerAndTrainee(@NotNull final Long trainerId, @NotNull final Long traineeId);
+
 }

@@ -18,6 +18,8 @@ public interface RepositoryReader<ID extends Serializable, E extends Entity<ID>>
 
     boolean exists(@NotNull final ID id);
 
+    boolean archived(@NotNull final ID id);
+
     @NotNull
     List<E> findAll(@NotNull final Pagination pagination);
 

@@ -15,6 +15,9 @@ public interface RepositoryWriter<ID extends Serializable, E extends Entity<ID>>
     E delete(@NotNull final ID id);
 
     @NotNull
+    E archive(@NotNull final ID id);
+
+    @NotNull
     E update(@NotNull final E entity);
 
 }

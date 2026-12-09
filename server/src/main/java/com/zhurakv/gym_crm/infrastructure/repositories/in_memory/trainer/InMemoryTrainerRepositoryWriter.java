@@ -35,6 +35,11 @@ public final class InMemoryTrainerRepositoryWriter
         return this.put(trainerStorage, entity);
     }
 
+    @Override
+    public Trainer delete(final Long id) {
+        return this.archive(id);
+    }
+
     private void cascade(final Trainer trainer) {
         final Storage<Long, User> userStorage = this.storage(User.class);
         final User user = trainer.user();

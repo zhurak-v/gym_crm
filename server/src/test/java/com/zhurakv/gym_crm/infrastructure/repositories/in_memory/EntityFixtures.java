@@ -6,19 +6,14 @@ import com.zhurakv.gym_crm.core.models.entities.trainer.Specialization;
 import com.zhurakv.gym_crm.core.models.entities.trainer.Trainer;
 import com.zhurakv.gym_crm.core.models.entities.training.Training;
 import com.zhurakv.gym_crm.core.models.entities.user.User;
-import com.zhurakv.gym_crm.core.models.money.Money;
 
-import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.Currency;
 import java.util.Set;
 
 /**
  * Factory of domain entities used by repository tests.
  */
 public final class EntityFixtures {
-
-    private static final Currency UAH = Currency.getInstance("UAH");
 
     private EntityFixtures() {
     }
@@ -29,8 +24,7 @@ public final class EntityFixtures {
                 "First" + id,
                 "Last" + id,
                 "First" + id + ".Last" + id,
-                "password" + id,
-                User.UserStatus.ACTIVE
+                "password" + id
         );
     }
 
@@ -51,8 +45,7 @@ public final class EntityFixtures {
                 id,
                 user(id),
                 specializations,
-                audiences,
-                Money.of(BigDecimal.valueOf(20), UAH)
+                audiences
         );
     }
 

@@ -1,5 +1,7 @@
 package com.zhurakv.gym_crm.core.models.entities;
 
+import com.zhurakv.gym_crm.core.models.record.RecordState;
+
 import java.io.Serializable;
 import java.time.Instant;
 import java.util.Optional;
@@ -9,19 +11,22 @@ public abstract class AbstractEntity<ID extends Serializable> implements Entity<
     private final ID id;
     private final Instant createdAt;
     private Instant updatedAt;
+    private RecordState state;
 
     protected AbstractEntity(
             final ID id,
             final Instant createdAt,
-            final Instant updatedAt
+            final Instant updatedAt,
+            final RecordState state
     ) {
         this.id = id;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.state = state;
     }
 
     protected AbstractEntity(final ID id) {
-        this(id, Instant.now(), null);
+        this(id, Instant.now(), null, RecordState.ACTIVE);
     }
 
     @Override
@@ -43,6 +48,17 @@ public abstract class AbstractEntity<ID extends Serializable> implements Entity<
     public Instant setUpdatedAt(final Instant updatedAt) {
         this.updatedAt = updatedAt;
         return this.updatedAt;
+    }
+
+    @Override
+    public RecordState state() {
+        return this.state;
+    }
+
+    @Override
+    public RecordState setState(final RecordState state) {
+        this.state = state;
+        return this.state;
     }
 
     @Override

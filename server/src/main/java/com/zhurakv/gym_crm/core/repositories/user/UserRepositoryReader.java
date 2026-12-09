@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 public interface UserRepositoryReader extends RepositoryReader<Long, User> {
 
@@ -17,5 +18,8 @@ public interface UserRepositoryReader extends RepositoryReader<Long, User> {
             @NotNull final Pagination pagination,
             @NotNull final Comparator<? super User> filter
     );
+
+    @NotNull
+    Optional<User> findByUsername(@NotNull final String username);
 
 }

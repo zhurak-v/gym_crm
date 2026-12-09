@@ -24,6 +24,7 @@ public final class TraineeMapper implements Mapper<TraineeSeed, Trainee> {
                 seed.id(),
                 seed.createdAt(),
                 seed.updatedAt(),
+                seed.state(),
                 this.fetchUser(seed)
         );
     }

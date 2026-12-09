@@ -13,6 +13,7 @@ public final class UserMapper implements Mapper<UserSeed, User> {
                 seed.id(),
                 seed.createdAt(),
                 seed.updatedAt(),
+                seed.state(),
                 seed.firstName(),
                 seed.lastName(),
                 seed.username(),

@@ -24,10 +24,10 @@ public final class TrainerMapper implements Mapper<TrainerSeed, Trainer> {
                 seed.id(),
                 seed.createdAt(),
                 seed.updatedAt(),
+                seed.state(),
                 this.fetchUser(seed),
                 seed.specializations(),
-                seed.audiences(),
-                seed.hourlyRate()
+                seed.audiences()
         );
     }
 

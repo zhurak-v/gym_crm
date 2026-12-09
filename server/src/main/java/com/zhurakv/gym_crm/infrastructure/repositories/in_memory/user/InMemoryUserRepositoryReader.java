@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class InMemoryUserRepositoryReader
@@ -21,10 +22,10 @@ public class InMemoryUserRepositoryReader
 
     @Override
     public List<User> findByFullName(
-            @NotNull String firstName,
-            @NotNull String lastName,
-            @NotNull Pagination pagination,
-            @NotNull Comparator<? super User> sorter
+            final String firstName,
+            final String lastName,
+            final Pagination pagination,
+            final Comparator<? super User> sorter
     ) {
         return this.storage().values().stream()
                 .filter(user -> user.firstName().equals(firstName)
@@ -34,4 +35,12 @@ public class InMemoryUserRepositoryReader
                 .limit(pagination.length())
                 .toList();
     }
+
+    @Override
+    public Optional<User> findByUsername(final String username) {
+        return this.storage().values().stream()
+                .filter(user -> user.username().equals(username))
+                .findFirst();
+    }
+
 }
