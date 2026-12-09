@@ -1,33 +1,33 @@
 package com.zhurakv.gym_crm.infrastructure.repositories.in_memory;
 
-import com.zhurakv.gym_crm.core.models.entities.permission.Permission;
-import com.zhurakv.gym_crm.core.models.entities.role.Role;
-import com.zhurakv.gym_crm.infrastructure.repositories.in_memory.permission.InMemoryPermissionRepositoryReader;
-import com.zhurakv.gym_crm.infrastructure.repositories.in_memory.permission.InMemoryPermissionRepositoryWriter;
+import com.zhurakv.gym_crm.core.models.entities.trainer.Trainer;
+import com.zhurakv.gym_crm.core.models.entities.user.User;
+import com.zhurakv.gym_crm.infrastructure.repositories.in_memory.user.InMemoryUserRepositoryReader;
+import com.zhurakv.gym_crm.infrastructure.repositories.in_memory.user.InMemoryUserRepositoryWriter;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static com.zhurakv.gym_crm.infrastructure.repositories.in_memory.EntityFixtures.permission;
+import static com.zhurakv.gym_crm.infrastructure.repositories.in_memory.EntityFixtures.user;
 import static org.junit.jupiter.api.Assertions.*;
 
 class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
 
-    private final InMemoryRepository.Storage<Long, Permission> storage = new InMemoryRepository.Storage<>();
+    private final InMemoryRepository.Storage<Long, User> storage = new InMemoryRepository.Storage<>();
 
     @Test
     void repositoriesOfSameEntityTypeShareStorage() {
         // Arrange
-        final InMemoryPermissionRepositoryReader reader = new InMemoryPermissionRepositoryReader();
-        final InMemoryPermissionRepositoryWriter writer = new InMemoryPermissionRepositoryWriter();
-        final InMemoryPermissionRepositoryReader anotherReader = new InMemoryPermissionRepositoryReader();
+        final InMemoryUserRepositoryReader reader = new InMemoryUserRepositoryReader();
+        final InMemoryUserRepositoryWriter writer = new InMemoryUserRepositoryWriter();
+        final InMemoryUserRepositoryReader anotherReader = new InMemoryUserRepositoryReader();
 
         // Act
-        final InMemoryRepository.Storage<Long, Permission> readerStorage = reader.storage();
-        final InMemoryRepository.Storage<Long, Permission> writerStorage = writer.storage();
-        final InMemoryRepository.Storage<Long, Permission> anotherReaderStorage = anotherReader.storage();
+        final InMemoryRepository.Storage<Long, User> readerStorage = reader.storage();
+        final InMemoryRepository.Storage<Long, User> writerStorage = writer.storage();
+        final InMemoryRepository.Storage<Long, User> anotherReaderStorage = anotherReader.storage();
 
         // Assert
         assertSame(readerStorage, writerStorage);
@@ -37,23 +37,23 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void repositoriesOfDifferentEntityTypesUseSeparateStorages() {
         // Arrange
-        final InMemoryPermissionRepositoryReader reader = new InMemoryPermissionRepositoryReader();
+        final InMemoryUserRepositoryReader reader = new InMemoryUserRepositoryReader();
 
         // Act
-        final InMemoryRepository.Storage<Long, Permission> permissionStorage = reader.storage();
-        final InMemoryRepository.Storage<Long, Role> roleStorage = reader.storage(Role.class);
+        final InMemoryRepository.Storage<Long, User> userStorage = reader.storage();
+        final InMemoryRepository.Storage<Long, Trainer> trainerStorage = reader.storage(Trainer.class);
 
         // Assert
-        assertNotSame(permissionStorage, roleStorage);
+        assertNotSame(userStorage, trainerStorage);
     }
 
     @Test
     void putReturnsNullWhenKeyIsAbsent() {
         // Arrange
-        final Permission value = permission(1L);
+        final User value = user(1L);
 
         // Act
-        final Permission previous = this.storage.put(1L, value);
+        final User previous = this.storage.put(1L, value);
 
         // Assert
         assertNull(previous);
@@ -62,12 +62,12 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void putReplacesValueAndReturnsPreviousValueWhenKeyExists() {
         // Arrange
-        final Permission first = permission(1L);
-        final Permission second = permission(1L);
+        final User first = user(1L);
+        final User second = user(1L);
         this.storage.put(1L, first);
 
         // Act
-        final Permission previous = this.storage.put(1L, second);
+        final User previous = this.storage.put(1L, second);
 
         // Assert
         assertSame(first, previous);
@@ -78,7 +78,7 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void putThrowsNullPointerExceptionAndStoresNothingWhenKeyIsNull() {
         // Arrange
-        final Permission value = permission(1L);
+        final User value = user(1L);
 
         // Act
         assertThrows(NullPointerException.class, () -> this.storage.put(null, value));
@@ -99,12 +99,12 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void putIfAbsentReturnsAndKeepsExistingValueWhenKeyIsPresent() {
         // Arrange
-        final Permission existing = permission(1L);
+        final User existing = user(1L);
         this.storage.put(1L, existing);
-        final Permission candidate = permission(1L);
+        final User candidate = user(1L);
 
         // Act
-        final Permission result = this.storage.putIfAbsent(1L, candidate);
+        final User result = this.storage.putIfAbsent(1L, candidate);
 
         // Assert
         assertSame(existing, result);
@@ -114,10 +114,10 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void putIfAbsentReturnsNullAndStoresValueWhenKeyIsAbsent() {
         // Arrange
-        final Permission value = permission(1L);
+        final User value = user(1L);
 
         // Act
-        final Permission result = this.storage.putIfAbsent(1L, value);
+        final User result = this.storage.putIfAbsent(1L, value);
 
         // Assert
         assertNull(result);
@@ -127,10 +127,10 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void replaceReturnsNullAndDoesNotInsertWhenKeyIsAbsent() {
         // Arrange
-        final Permission value = permission(1L);
+        final User value = user(1L);
 
         // Act
-        final Permission previous = this.storage.replace(1L, value);
+        final User previous = this.storage.replace(1L, value);
 
         // Assert
         assertNull(previous);
@@ -140,12 +140,12 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void replaceReturnsPreviousValueAndStoresReplacementWhenKeyExists() {
         // Arrange
-        final Permission original = permission(1L);
-        final Permission replacement = permission(1L);
+        final User original = user(1L);
+        final User replacement = user(1L);
         this.storage.put(1L, original);
 
         // Act
-        final Permission previous = this.storage.replace(1L, replacement);
+        final User previous = this.storage.replace(1L, replacement);
 
         // Assert
         assertSame(original, previous);
@@ -155,9 +155,9 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void conditionalReplaceReturnsFalseAndKeepsValueWhenOldValueDoesNotMatch() {
         // Arrange
-        final Permission original = permission(1L);
-        final Permission replacement = permission(1L);
-        final Permission nonMatchingOldValue = permission(2L);
+        final User original = user(1L);
+        final User replacement = user(1L);
+        final User nonMatchingOldValue = user(2L);
         this.storage.put(1L, original);
 
         // Act
@@ -171,8 +171,8 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void conditionalReplaceReturnsTrueAndStoresReplacementWhenOldValueMatches() {
         // Arrange
-        final Permission original = permission(1L);
-        final Permission replacement = permission(1L);
+        final User original = user(1L);
+        final User replacement = user(1L);
         this.storage.put(1L, original);
 
         // Act
@@ -186,11 +186,11 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void removeReturnsRemovedValueAndLeavesStorageEmptyWhenKeyExists() {
         // Arrange
-        final Permission value = permission(1L);
+        final User value = user(1L);
         this.storage.put(1L, value);
 
         // Act
-        final Permission removed = this.storage.remove(1L);
+        final User removed = this.storage.remove(1L);
 
         // Assert
         assertSame(value, removed);
@@ -201,11 +201,11 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void removeReturnsNullWhenKeyWasAlreadyRemoved() {
         // Arrange
-        this.storage.put(1L, permission(1L));
+        this.storage.put(1L, user(1L));
         this.storage.remove(1L);
 
         // Act
-        final Permission removed = this.storage.remove(1L);
+        final User removed = this.storage.remove(1L);
 
         // Assert
         assertNull(removed);
@@ -216,8 +216,8 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void conditionalRemoveReturnsFalseAndKeepsEntryWhenValueDoesNotMatch() {
         // Arrange
-        this.storage.put(1L, permission(1L));
-        final Permission nonMatchingValue = permission(2L);
+        this.storage.put(1L, user(1L));
+        final User nonMatchingValue = user(2L);
 
         // Act
         final boolean removed = this.storage.remove(1L, nonMatchingValue);
@@ -230,7 +230,7 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void conditionalRemoveReturnsTrueAndRemovesEntryWhenValueMatches() {
         // Arrange
-        final Permission value = permission(1L);
+        final User value = user(1L);
         this.storage.put(1L, value);
 
         // Act
@@ -244,7 +244,7 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void clearRemovesAllEntries() {
         // Arrange
-        this.storage.putAll(Map.of(1L, permission(1L), 2L, permission(2L)));
+        this.storage.putAll(Map.of(1L, user(1L), 2L, user(2L)));
 
         // Act
         this.storage.clear();
@@ -257,9 +257,9 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void keySetFollowsWriteOrder() {
         // Arrange
-        this.storage.put(3L, permission(3L));
-        this.storage.put(1L, permission(1L));
-        this.storage.put(2L, permission(2L));
+        this.storage.put(3L, user(3L));
+        this.storage.put(1L, user(1L));
+        this.storage.put(2L, user(2L));
 
         // Act
         final List<Long> keys = List.copyOf(this.storage.keySet());
@@ -271,9 +271,9 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void putOfExistingKeyMovesEntryToEndOfWriteOrder() {
         // Arrange
-        final Permission first = permission(1L);
-        final Permission second = permission(2L);
-        final Permission third = permission(3L);
+        final User first = user(1L);
+        final User second = user(2L);
+        final User third = user(3L);
         this.storage.put(3L, third);
         this.storage.put(1L, first);
         this.storage.put(2L, second);
@@ -289,7 +289,7 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void keySetViewIsUnmodifiable() {
         // Arrange
-        this.storage.put(1L, permission(1L));
+        this.storage.put(1L, user(1L));
 
         // Act
         assertThrows(UnsupportedOperationException.class, () -> this.storage.keySet().clear());
@@ -301,7 +301,7 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void valuesViewIsUnmodifiable() {
         // Arrange
-        this.storage.put(1L, permission(1L));
+        this.storage.put(1L, user(1L));
 
         // Act
         assertThrows(UnsupportedOperationException.class, () -> this.storage.values().clear());
@@ -313,7 +313,7 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void entrySetViewIsUnmodifiable() {
         // Arrange
-        this.storage.put(1L, permission(1L));
+        this.storage.put(1L, user(1L));
 
         // Act
         assertThrows(UnsupportedOperationException.class, () -> this.storage.entrySet().clear());
@@ -325,7 +325,7 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void containsValueReturnsTrueForStoredEntity() {
         // Arrange
-        final Permission value = permission(1L);
+        final User value = user(1L);
         this.storage.put(1L, value);
 
         // Act
@@ -338,8 +338,8 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void containsValueReturnsFalseForEntityThatIsNotStored() {
         // Arrange
-        this.storage.put(1L, permission(1L));
-        final Permission notStored = permission(2L);
+        this.storage.put(1L, user(1L));
+        final User notStored = user(2L);
 
         // Act
         final boolean contains = this.storage.containsValue(notStored);
@@ -351,9 +351,9 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void storageAndMapWithSameEntriesAreEqualInBothDirectionsAndHaveSameHashCode() {
         // Arrange
-        final Permission value = permission(1L);
+        final User value = user(1L);
         this.storage.put(1L, value);
-        final Map<Long, Permission> sameEntries = new HashMap<>(Map.of(1L, value));
+        final Map<Long, User> sameEntries = new HashMap<>(Map.of(1L, value));
 
         // Act
         final boolean mapEqualsStorage = sameEntries.equals(this.storage);
@@ -369,8 +369,8 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void storageIsNotEqualToMapWithDifferentEntries() {
         // Arrange
-        this.storage.put(1L, permission(1L));
-        final Map<Long, Permission> emptyMap = Map.of();
+        this.storage.put(1L, user(1L));
+        final Map<Long, User> emptyMap = Map.of();
 
         // Act
         final boolean equal = this.storage.equals(emptyMap);
@@ -382,7 +382,7 @@ class InMemoryRepositoryTest extends InMemoryRepositoryTestSupport {
     @Test
     void storageIsNotEqualToObjectThatIsNotMap() {
         // Arrange
-        this.storage.put(1L, permission(1L));
+        this.storage.put(1L, user(1L));
         final Object notAMap = "not a map";
 
         // Act

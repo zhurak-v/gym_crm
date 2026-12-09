@@ -1,16 +1,6 @@
 package com.zhurakv.gym_crm.infrastructure.repositories.in_memory;
 
 import com.zhurakv.gym_crm.core.models.entities.Entity;
-import com.zhurakv.gym_crm.core.models.entities.account.Account;
-import com.zhurakv.gym_crm.core.models.entities.account.EmailAccount;
-import com.zhurakv.gym_crm.core.models.entities.account.OAuthAccount;
-import com.zhurakv.gym_crm.core.models.entities.account.PasswordAccount;
-import com.zhurakv.gym_crm.core.models.entities.employee.Employee;
-import com.zhurakv.gym_crm.core.models.entities.membership_plan.LimitedMembershipPlan;
-import com.zhurakv.gym_crm.core.models.entities.membership_plan.MembershipPlan;
-import com.zhurakv.gym_crm.core.models.entities.permission.Permission;
-import com.zhurakv.gym_crm.core.models.entities.profile.Profile;
-import com.zhurakv.gym_crm.core.models.entities.role.Role;
 import com.zhurakv.gym_crm.core.models.entities.trainee.Trainee;
 import com.zhurakv.gym_crm.core.models.entities.trainer.Trainer;
 import com.zhurakv.gym_crm.core.models.entities.training.Training;
@@ -31,19 +21,9 @@ public abstract class InMemoryRepositoryTestSupport {
 
     private static final List<Class<? extends Entity<Long>>> ENTITY_TYPES = List.of(
             User.class,
-            Employee.class,
             Trainer.class,
             Trainee.class,
-            Training.class,
-            Account.class,
-            EmailAccount.class,
-            PasswordAccount.class,
-            OAuthAccount.class,
-            Role.class,
-            Permission.class,
-            Profile.class,
-            MembershipPlan.class,
-            LimitedMembershipPlan.class
+            Training.class
     );
 
     private static final InMemoryRepository<Long, User> STORAGE_ACCESSOR =

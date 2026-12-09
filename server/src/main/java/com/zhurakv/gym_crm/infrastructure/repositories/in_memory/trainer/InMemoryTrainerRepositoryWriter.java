@@ -1,6 +1,5 @@
 package com.zhurakv.gym_crm.infrastructure.repositories.in_memory.trainer;
 
-import com.zhurakv.gym_crm.core.models.entities.employee.Employee;
 import com.zhurakv.gym_crm.core.models.entities.trainer.Trainer;
 import com.zhurakv.gym_crm.core.models.entities.user.User;
 import com.zhurakv.gym_crm.core.repositories.trainer.TrainerRepositoryWriter;
@@ -36,15 +35,16 @@ public final class InMemoryTrainerRepositoryWriter
         return this.put(trainerStorage, entity);
     }
 
-    private void cascade(final Trainer trainer) {
-        final Storage<Long, Employee> employeeStorage = this.storage(Employee.class);
-        final Storage<Long, User> userStorage = this.storage(User.class);
+    @Override
+    public Trainer delete(final Long id) {
+        return this.archive(id);
+    }
 
-        final Employee employee = trainer.employee();
-        final User user = employee.user();
+    private void cascade(final Trainer trainer) {
+        final Storage<Long, User> userStorage = this.storage(User.class);
+        final User user = trainer.user();
 
         userStorage.put(user.id(), user);
-        employeeStorage.put(employee.id(), employee);
     }
 
 }

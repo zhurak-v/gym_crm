@@ -1,9 +1,9 @@
 package com.zhurakv.gym_crm.infrastructure.repositories.seeders.trainer;
 
-import com.zhurakv.gym_crm.core.models.entities.employee.Employee;
 import com.zhurakv.gym_crm.core.models.entities.trainer.Trainer;
+import com.zhurakv.gym_crm.core.models.entities.user.User;
 import com.zhurakv.gym_crm.core.models.exceptions.NotFoundException;
-import com.zhurakv.gym_crm.core.repositories.employee.EmployeeRepositoryReader;
+import com.zhurakv.gym_crm.core.repositories.user.UserRepositoryReader;
 import com.zhurakv.gym_crm.core.services.mapper.Mapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -11,11 +11,11 @@ import org.springframework.stereotype.Component;
 @Component
 public final class TrainerMapper implements Mapper<TrainerSeed, Trainer> {
 
-    private final EmployeeRepositoryReader employeeRepositoryReader;
+    private final UserRepositoryReader userRepositoryReader;
 
     @Autowired
-    public TrainerMapper(final EmployeeRepositoryReader employeeRepositoryReader) {
-        this.employeeRepositoryReader = employeeRepositoryReader;
+    public TrainerMapper(final UserRepositoryReader userRepositoryReader) {
+        this.userRepositoryReader = userRepositoryReader;
     }
 
     @Override
@@ -24,16 +24,16 @@ public final class TrainerMapper implements Mapper<TrainerSeed, Trainer> {
                 seed.id(),
                 seed.createdAt(),
                 seed.updatedAt(),
-                this.fetchEmployee(seed),
+                seed.state(),
+                this.fetchUser(seed),
                 seed.specializations(),
-                seed.audiences(),
-                seed.hourlyRate()
+                seed.audiences()
         );
     }
 
-    private Employee fetchEmployee(final TrainerSeed seed) {
-        return this.employeeRepositoryReader.find(seed.employeeId())
-                .orElseThrow(() -> new NotFoundException("Employee with id " + seed.employeeId() + " not found"));
+    private User fetchUser(final TrainerSeed seed) {
+        return this.userRepositoryReader.find(seed.userId())
+                .orElseThrow(() -> new NotFoundException("User with id " + seed.userId() + " not found"));
     }
 
 }

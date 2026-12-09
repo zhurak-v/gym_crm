@@ -4,6 +4,7 @@ import com.zhurakv.gym_crm.core.models.entities.Entity;
 import com.zhurakv.gym_crm.core.models.exceptions.AppException;
 import com.zhurakv.gym_crm.core.models.exceptions.ConflictException;
 import com.zhurakv.gym_crm.core.models.exceptions.NotFoundException;
+import com.zhurakv.gym_crm.core.models.record.RecordState;
 import com.zhurakv.gym_crm.core.repositories.RepositoryWriter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,10 +31,12 @@ public abstract class InMemoryRepositoryWriter<ID extends Serializable, E extend
         }
     }
 
-    protected void requireExists(final Storage<ID, ? super E> storage, final ID id) {
+
+    protected E requireExists(final Storage<ID, E> storage, final ID id) {
         if (!storage.containsKey(id)) {
             throw this.fail(id, "does not exist", NotFoundException::new);
         }
+        return storage.get(id);
     }
 
     protected E put(final Storage<ID, ? super E> storage, final E entity) {
@@ -60,6 +63,20 @@ public abstract class InMemoryRepositoryWriter<ID extends Serializable, E extend
         this.requireExists(storage, id);
 
         return this.put(storage, entity);
+    }
+
+    @Override
+    public E archive(final ID id) {
+        final Storage<ID, E> storage = this.storage();
+
+        final E entity = this.requireExists(storage, id);
+
+        if (entity.state() == RecordState.ARCHIVED) {
+            throw this.fail(id, "is already archived", ConflictException::new);
+        }
+        entity.setState(RecordState.ARCHIVED);
+
+        return this.update(entity);
     }
 
     @Override

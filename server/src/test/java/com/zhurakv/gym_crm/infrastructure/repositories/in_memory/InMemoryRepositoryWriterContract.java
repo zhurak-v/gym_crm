@@ -5,6 +5,7 @@ import com.zhurakv.gym_crm.core.models.exceptions.ConflictException;
 import com.zhurakv.gym_crm.core.models.exceptions.NotFoundException;
 import com.zhurakv.gym_crm.core.repositories.RepositoryReader;
 import com.zhurakv.gym_crm.core.repositories.RepositoryWriter;
+import com.zhurakv.gym_crm.core.models.record.RecordState;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -162,7 +163,7 @@ public abstract class InMemoryRepositoryWriterContract<E extends Entity<Long>>
     }
 
     @Test
-    void deleteRemovesOnlyTargetEntityAndReturnsIt() {
+    void deleteArchivesOnlyTargetEntityAndReturnsIt() {
         // Arrange
         final E entity = this.newEntity(1L);
         this.writer().save(entity);
@@ -173,9 +174,10 @@ public abstract class InMemoryRepositoryWriterContract<E extends Entity<Long>>
 
         // Assert
         assertSame(entity, deleted);
-        assertFalse(this.reader().exists(1L));
-        assertTrue(this.reader().exists(2L));
-        assertEquals(1L, this.reader().count());
+        assertEquals(RecordState.ARCHIVED, deleted.state());
+        assertTrue(this.reader().archived(1L));
+        assertFalse(this.reader().archived(2L));
+        assertEquals(2L, this.reader().count());
     }
 
     @Test

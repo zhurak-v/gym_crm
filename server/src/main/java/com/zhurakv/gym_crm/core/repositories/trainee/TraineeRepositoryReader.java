@@ -5,4 +5,7 @@ import com.zhurakv.gym_crm.core.repositories.RepositoryReader;
 import com.zhurakv.gym_crm.core.repositories.user.UserRepositoryReader;
 
 public interface TraineeRepositoryReader extends RepositoryReader<Long, Trainee> {
+
+
+
 }

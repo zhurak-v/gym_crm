@@ -14,4 +14,9 @@ public class InMemoryUserRepositoryWriter
         super(Long.class, User.class);
     }
 
+    @Override
+    public User delete(final Long id) {
+        return this.archive(id);
+    }
+
 }

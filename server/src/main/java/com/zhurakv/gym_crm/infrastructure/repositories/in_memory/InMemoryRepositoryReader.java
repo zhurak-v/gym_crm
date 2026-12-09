@@ -1,7 +1,9 @@
 package com.zhurakv.gym_crm.infrastructure.repositories.in_memory;
 
 import com.zhurakv.gym_crm.core.models.entities.Entity;
+import com.zhurakv.gym_crm.core.models.exceptions.NotFoundException;
 import com.zhurakv.gym_crm.core.models.pagination.Pagination;
+import com.zhurakv.gym_crm.core.models.record.RecordState;
 import com.zhurakv.gym_crm.core.repositories.RepositoryReader;
 
 import java.io.Serializable;
@@ -26,6 +28,14 @@ public abstract class InMemoryRepositoryReader<ID extends Serializable, E extend
     @Override
     public boolean exists(final ID id) {
         return this.storage().containsKey(id);
+    }
+
+    @Override
+    public boolean archived(final ID id) {
+        return this.find(id).map(e -> e.state() == RecordState.ARCHIVED)
+                .orElseThrow(() -> new NotFoundException(
+                        "Entity with id '%s' does not exist".formatted(id))
+                );
     }
 
     @Override

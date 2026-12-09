@@ -31,6 +31,7 @@ public final class TrainingMapper implements Mapper<TrainingSeed, Training> {
                 seed.id(),
                 seed.createdAt(),
                 seed.updatedAt(),
+                seed.state(),
                 this.fetchTrainer(seed),
                 this.fetchTrainee(seed),
                 seed.name(),

@@ -22,4 +22,20 @@ public final class InMemoryTrainingRepositoryReader
                 .filter(t -> t.trainee().id().equals(id))
                 .toList();
     }
+
+    @Override
+    public List<Training> findByTrainer(final Long id) {
+        return this.storage().values().stream()
+                .filter(t -> t.trainer().id().equals(id))
+                .toList();
+    }
+
+    @Override
+    public List<Training> findByTrainerAndTrainee(final Long trainerId, final Long traineeId) {
+        return this.storage().values().stream()
+                .filter(t -> t.trainer().id().equals(trainerId) &&
+                        t.trainee().id().equals(traineeId))
+                .toList();
+    }
+
 }

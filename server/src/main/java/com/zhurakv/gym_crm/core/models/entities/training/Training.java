@@ -4,6 +4,7 @@ import com.zhurakv.gym_crm.core.models.entities.AbstractEntity;
 import com.zhurakv.gym_crm.core.models.entities.trainee.Trainee;
 import com.zhurakv.gym_crm.core.models.entities.trainer.Specialization;
 import com.zhurakv.gym_crm.core.models.entities.trainer.Trainer;
+import com.zhurakv.gym_crm.core.models.record.RecordState;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -12,7 +13,7 @@ public class Training extends AbstractEntity<Long> {
 
     private final Trainer trainer;
     private final Trainee trainee;
-    private final String name;
+    private String name;
     private final Specialization type;
     private final Instant startedAt;
     private final Instant finishedAt;
@@ -21,6 +22,7 @@ public class Training extends AbstractEntity<Long> {
             final Long id,
             final Instant createdAt,
             final Instant updatedAt,
+            final RecordState state,
             final Trainer trainer,
             final Trainee trainee,
             final String name,
@@ -28,7 +30,7 @@ public class Training extends AbstractEntity<Long> {
             final Instant startedAt,
             final Instant finishedAt
     ) {
-        super(id, createdAt, updatedAt);
+        super(id, createdAt, updatedAt, state);
         this.trainer = trainer;
         this.trainee = trainee;
         this.name = name;
@@ -67,12 +69,21 @@ public class Training extends AbstractEntity<Long> {
         return this.name;
     }
 
+    public String setName(final String name) {
+        this.name = name;
+        return this.name;
+    }
+
     public Specialization type() {
         return this.type;
     }
 
     public Instant startedAt() {
         return this.startedAt;
+    }
+
+    public boolean started() {
+        return this.startedAt.isBefore(Instant.now());
     }
 
     public Instant finishedAt() {
