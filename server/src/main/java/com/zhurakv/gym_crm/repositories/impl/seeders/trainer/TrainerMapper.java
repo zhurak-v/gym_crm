@@ -1,0 +1,39 @@
+package com.zhurakv.gym_crm.repositories.impl.seeders.trainer;
+
+import com.zhurakv.gym_crm.models.entities.trainer.Trainer;
+import com.zhurakv.gym_crm.models.entities.user.User;
+import com.zhurakv.gym_crm.models.exceptions.NotFoundException;
+import com.zhurakv.gym_crm.repositories.user.UserRepositoryReader;
+import com.zhurakv.gym_crm.services.mapper.Mapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+@Component
+public final class TrainerMapper implements Mapper<TrainerSeed, Trainer> {
+
+    private final UserRepositoryReader userRepositoryReader;
+
+    @Autowired
+    public TrainerMapper(final UserRepositoryReader userRepositoryReader) {
+        this.userRepositoryReader = userRepositoryReader;
+    }
+
+    @Override
+    public Trainer map(final TrainerSeed seed) {
+        return new Trainer(
+                seed.id(),
+                seed.createdAt(),
+                seed.updatedAt(),
+                seed.state(),
+                this.fetchUser(seed),
+                seed.specializations(),
+                seed.audiences()
+        );
+    }
+
+    private User fetchUser(final TrainerSeed seed) {
+        return this.userRepositoryReader.find(seed.userId())
+                .orElseThrow(() -> new NotFoundException("User with id " + seed.userId() + " not found"));
+    }
+
+}

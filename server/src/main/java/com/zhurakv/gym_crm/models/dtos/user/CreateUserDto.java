@@ -1,0 +1,9 @@
+package com.zhurakv.gym_crm.models.dtos.user;
+
+import jakarta.validation.constraints.NotNull;
+
+public record CreateUserDto(
+    @NotNull String firstName,
+    @NotNull String lastName,
+    @NotNull String password
+) {}
