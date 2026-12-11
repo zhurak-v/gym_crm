@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: gym-crm
+  main:
+    lazy-initialization: false
+
+app:
+  seed:
+    enabled: true
