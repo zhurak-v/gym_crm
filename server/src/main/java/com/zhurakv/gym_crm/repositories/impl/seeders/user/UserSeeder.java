@@ -1,21 +1,13 @@
 package com.zhurakv.gym_crm.repositories.impl.seeders.user;
 
-import com.zhurakv.gym_crm.repositories.user.UserRepositoryWriter;
 import com.zhurakv.gym_crm.repositories.impl.seeders.SeedLoader;
 import com.zhurakv.gym_crm.repositories.impl.seeders.Seeder;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.zhurakv.gym_crm.repositories.user.UserRepositoryWriter;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-@Order(3)
 @Component
 public final class UserSeeder implements Seeder {
-
-    private static final Logger log = LoggerFactory.getLogger(UserSeeder.class);
-
-    private static final String SEED_FILE_PATH = "classpath:seed/user/users.json";
 
     private final SeedLoader seedLoader;
     private final UserMapper userMapper;
@@ -33,17 +25,15 @@ public final class UserSeeder implements Seeder {
     }
 
     @Override
-    public void seed() {
-        log.info("Starting user seeding from '{}'", SEED_FILE_PATH);
+    public String name() {
+        return "user";
+    }
 
-        final var users = this.seedLoader.loadSeeds(SEED_FILE_PATH, UserSeed.class);
-
-        log.info("Loaded {} user seeds", users.size());
-
-        users.stream()
+    @Override
+    public void seed(final String path) {
+        this.seedLoader.loadSeeds(path, UserSeed.class)
+                .stream()
                 .map(this.userMapper::map)
                 .forEach(this.userRepositoryWriter::save);
-
-        log.info("Successfully seeded {} users", users.size());
     }
 }

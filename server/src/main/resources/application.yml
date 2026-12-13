@@ -7,3 +7,12 @@ spring:
 app:
   seed:
     enabled: true
+    steps:
+      - name: user
+        path: classpath:seed/user/users.json
+      - name: trainer
+        path: classpath:seed/trainer/trainers.json
+      - name: trainee
+        path: classpath:seed/trainee/trainees.json
+      - name: training
+        path: classpath:seed/training/trainings.json

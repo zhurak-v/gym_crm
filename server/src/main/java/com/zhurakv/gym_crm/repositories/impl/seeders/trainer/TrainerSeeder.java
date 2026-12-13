@@ -1,17 +1,13 @@
 package com.zhurakv.gym_crm.repositories.impl.seeders.trainer;
 
-import com.zhurakv.gym_crm.repositories.trainer.TrainerRepositoryWriter;
 import com.zhurakv.gym_crm.repositories.impl.seeders.SeedLoader;
 import com.zhurakv.gym_crm.repositories.impl.seeders.Seeder;
+import com.zhurakv.gym_crm.repositories.trainer.TrainerRepositoryWriter;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-@Order(8)
 @Component
 public final class TrainerSeeder implements Seeder {
-
-    private static final String SEED_FILE_PATH = "classpath:seed/trainer/trainers.json";
 
     private final SeedLoader seedLoader;
     private final TrainerMapper trainerMapper;
@@ -29,8 +25,13 @@ public final class TrainerSeeder implements Seeder {
     }
 
     @Override
-    public void seed() {
-        this.seedLoader.loadSeeds(SEED_FILE_PATH, TrainerSeed.class)
+    public String name() {
+        return "trainer";
+    }
+
+    @Override
+    public void seed(final String path) {
+        this.seedLoader.loadSeeds(path, TrainerSeed.class)
                 .stream()
                 .map(this.trainerMapper::map)
                 .forEach(this.trainerRepositoryWriter::save);
