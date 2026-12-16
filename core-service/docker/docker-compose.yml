@@ -1,0 +1,24 @@
+include:
+  - path: ./docker-compose-infrastructure.yml
+
+services:
+  gym-core-service:
+    container_name: core-service
+    build:
+      context: ../../core-service
+      dockerfile: docker/dockerfiles/core-service.dockerfile
+    ports:
+      - "8080:8080"
+    env_file:
+      - ../env/.env.local
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
+    depends_on:
+      gym-core-db:
+        condition: service_healthy
+    networks:
+      - gym-network
+
+networks:
+  gym-network:
+    name: gym-network

@@ -1,0 +1,8 @@
+include:
+  # Infrastructure
+  - path: ./docker-compose-infrastructure.yml
+    env_file: ../env/.env.local
+
+  # Core service
+  - path: ../core-service/docker/docker-compose.yml
+    env_file: ../core-service/env/.env.local

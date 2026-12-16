@@ -1,0 +1,21 @@
+services:
+  pgadmin:
+    container_name: gym-pgadmin
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    restart: unless-stopped
+    networks:
+      - gym-network
+
+networks:
+  gym-network:
+    name: gym-network
+
+volumes:
+  pgadmin-data:
