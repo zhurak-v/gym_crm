@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: gym-crm
+  main:
+    lazy-initialization: false
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:5432/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate.format_sql: true
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+app:
+  auth:
+    session:
+      expiration: P7D
+    token:
+      secret: ${JWT_SECRET}
+      lifetime:
+        access: PT15M
+        refresh: P7D
+  seed:
+    enabled: false
+    steps:
+      - name: user
+        path: classpath:seed/user/users.json
+      - name: trainer
+        path: classpath:seed/trainer/trainers.json
+      - name: trainee
+        path: classpath:seed/trainee/trainees.json
+      - name: training
+        path: classpath:seed/training/trainings.json
