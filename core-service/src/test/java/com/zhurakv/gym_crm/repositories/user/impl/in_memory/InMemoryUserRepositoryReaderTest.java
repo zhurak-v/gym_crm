@@ -6,6 +6,7 @@ import com.zhurakv.gym_crm.repositories.RepositoryReader;
 import com.zhurakv.gym_crm.repositories.impl.in_memory.InMemoryRepositoryReaderContract;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -72,9 +73,9 @@ class InMemoryUserRepositoryReaderTest extends InMemoryRepositoryReaderContract<
     @Test
     void findByFullNameReturnsOnlyMatchingUsersSortedBySorter() {
         // Arrange
-        final User first = new User(1L, "John", "Smith", "John.Smith", "p1", Set.of(User.Role.TRAINEE));
-        final User second = new User(2L, "John", "Smith", "John.Smith1", "p2", Set.of(User.Role.TRAINEE));
-        final User other = new User(3L, "John", "Doe", "John.Doe", "p3", Set.of(User.Role.TRAINEE));
+        final User first = new User(1L, "John", "Smith", "John.Smith", "p1", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
+        final User second = new User(2L, "John", "Smith", "John.Smith1", "p2", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
+        final User other = new User(3L, "John", "Doe", "John.Doe", "p3", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
         this.writer.save(first);
         this.writer.save(second);
         this.writer.save(other);
@@ -90,9 +91,9 @@ class InMemoryUserRepositoryReaderTest extends InMemoryRepositoryReaderContract<
     @Test
     void findByFullNameAppliesPaginationAfterSorting() {
         // Arrange
-        final User first = new User(1L, "John", "Smith", "John.Smith", "p1", Set.of(User.Role.TRAINEE));
-        final User second = new User(2L, "John", "Smith", "John.Smith1", "p2", Set.of(User.Role.TRAINEE));
-        final User third = new User(3L, "John", "Smith", "John.Smith2", "p3", Set.of(User.Role.TRAINEE));
+        final User first = new User(1L, "John", "Smith", "John.Smith", "p1", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
+        final User second = new User(2L, "John", "Smith", "John.Smith1", "p2", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
+        final User third = new User(3L, "John", "Smith", "John.Smith2", "p3", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
         this.writer.save(third);
         this.writer.save(first);
         this.writer.save(second);
@@ -108,7 +109,7 @@ class InMemoryUserRepositoryReaderTest extends InMemoryRepositoryReaderContract<
     @Test
     void findByFullNameReturnsEmptyListWhenNobodyMatches() {
         // Arrange
-        this.writer.save(new User(1L, "John", "Smith", "John.Smith", "p1", Set.of(User.Role.TRAINEE)));
+        this.writer.save(new User(1L, "John", "Smith", "John.Smith", "p1", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address"));
 
         // Act
         final List<User> users = this.reader.findByFullName(

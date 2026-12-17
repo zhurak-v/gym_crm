@@ -15,4 +15,6 @@ public interface SessionService {
     SessionResult getActive(@NotNull final Long sessionId);
 
     void revoke(@NotNull final Long sessionId);
+
+    int deleteExpired();
 }

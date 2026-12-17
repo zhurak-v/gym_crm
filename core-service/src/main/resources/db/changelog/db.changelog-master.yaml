@@ -21,3 +21,6 @@ databaseChangeLog:
       file: db/changelog/seeds/008-seed-trainers.sql
   - include:
       file: db/changelog/seeds/009-seed-trainings.sql
+
+  - include:
+      file: db/changelog/seeds/010-seed-identifier-sequence.sql

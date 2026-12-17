@@ -19,7 +19,9 @@ public final class UserMapper implements Mapper<UserSeed, User> {
                 seed.username(),
                 seed.password(),
                 seed.status(),
-                seed.roles()
+                seed.roles(),
+                seed.dateOfBirth(),
+                seed.address()
         );
     }
 

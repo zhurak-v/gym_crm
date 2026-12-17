@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 
+import java.time.LocalDate;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,7 +41,7 @@ class LoggingPasswordNotifierTest {
     void sendLogsUsernameWithoutExposingRawPassword() {
         // Arrange
         final UserResult user = UserResult.of(
-                new User(1L, "John", "Smith", "John.Smith", "hashed", Set.of(User.Role.TRAINEE)));
+                new User(1L, "John", "Smith", "John.Smith", "hashed", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address"));
         final String rawPassword = "SecretPassword123!";
 
         // Act

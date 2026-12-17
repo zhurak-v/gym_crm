@@ -6,6 +6,7 @@ import com.zhurakv.gym_crm.repositories.impl.jpa.JpaRepositoryReaderContract;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -36,9 +37,9 @@ class JpaUserRepositoryReaderTest extends JpaRepositoryReaderContract<User> {
     @Test
     void findByFullNameAppliesSortingAndPaginationToMatchingUsers() {
         // Arrange
-        final User first = new User(1L, "John", "Smith", "John.Smith", "p1", Set.of(User.Role.TRAINEE));
-        final User second = new User(2L, "John", "Smith", "John.Smith1", "p2", Set.of(User.Role.TRAINEE));
-        final User third = new User(3L, "John", "Smith", "John.Smith2", "p3", Set.of(User.Role.TRAINEE));
+        final User first = new User(1L, "John", "Smith", "John.Smith", "p1", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
+        final User second = new User(2L, "John", "Smith", "John.Smith1", "p2", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
+        final User third = new User(3L, "John", "Smith", "John.Smith2", "p3", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
         final QueryStub<User, User> stub = this.stubEntityQuery(List.of(third, first, second));
         final JpaUserRepositoryReader userReader = (JpaUserRepositoryReader) this.reader();
 

@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 
 @Service
 public class DefaultSessionService implements SessionService {
@@ -75,6 +76,14 @@ public class DefaultSessionService implements SessionService {
             session.revoke();
             this.sessionRepositoryWriter.update(session);
         }
+    }
+
+    @Override
+    @Transactional
+    public int deleteExpired() {
+        final List<Session> expired = this.sessionRepositoryReader.findExpired(Instant.now());
+        expired.forEach(session -> this.sessionRepositoryWriter.delete(session.id()));
+        return expired.size();
     }
 
 }

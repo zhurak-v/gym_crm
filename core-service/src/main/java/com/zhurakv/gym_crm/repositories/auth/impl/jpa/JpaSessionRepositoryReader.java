@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 
 @Primary
@@ -20,6 +21,7 @@ public class JpaSessionRepositoryReader
         implements SessionRepositoryReader {
 
     private static final String USER_ATTRIBUTE = "user";
+    private static final String EXPIRES_AT_ATTRIBUTE = "expiresAt";
 
     public JpaSessionRepositoryReader(final EntityManager entityManager) {
         super(Long.class, Session.class, entityManager);
@@ -38,6 +40,18 @@ public class JpaSessionRepositoryReader
                         builder.asc(root.get(CREATED_AT_ATTRIBUTE)),
                         builder.asc(root.get(ID_ATTRIBUTE))
                 );
+
+        return this.entityManager().createQuery(query).getResultList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Session> findExpired(final Instant now) {
+        final CriteriaBuilder builder = this.entityManager().getCriteriaBuilder();
+        final CriteriaQuery<Session> query = builder.createQuery(this.entityType());
+        final Root<Session> root = query.from(this.entityType());
+
+        query.select(root).where(builder.lessThanOrEqualTo(root.get(EXPIRES_AT_ATTRIBUTE), now));
 
         return this.entityManager().createQuery(query).getResultList();
     }

@@ -8,6 +8,7 @@ import com.zhurakv.gym_crm.models.entities.trainer.Trainer;
 import com.zhurakv.gym_crm.models.entities.training.Training;
 import com.zhurakv.gym_crm.models.entities.user.User;
 
+import java.time.LocalDate;
 import java.time.Instant;
 import java.util.Set;
 
@@ -26,7 +27,7 @@ public final class EntityFixtures {
                 "Last" + id,
                 "First" + id + ".Last" + id,
                 "password" + id,
-                Set.of(User.Role.TRAINEE)
+                Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address"
         );
     }
 

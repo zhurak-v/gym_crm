@@ -4,11 +4,18 @@ import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.core.io.ClassPathResource;
 
 @Configuration
-@ComponentScan("com.zhurakv.gym_crm")
+@ComponentScan(
+        basePackages = "com.zhurakv.gym_crm",
+        excludeFilters = @ComponentScan.Filter(
+                type = FilterType.REGEX,
+                pattern = "com\\.zhurakv\\.gym_crm\\.(controllers|configurations\\.web)\\..*"
+        )
+)
 public class ApplicationConfiguration {
 
     public ApplicationConfiguration() {}
