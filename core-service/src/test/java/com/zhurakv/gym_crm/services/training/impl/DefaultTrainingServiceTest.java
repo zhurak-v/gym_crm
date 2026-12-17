@@ -24,6 +24,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDate;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -59,10 +60,10 @@ class DefaultTrainingServiceTest {
     private DefaultTrainingService service;
 
     private final Trainer trainer = new Trainer(
-            1L, new User(1L, "Tom", "Trainer", "Tom.Trainer", "p", Set.of(User.Role.TRAINER)),
+            1L, new User(1L, "Tom", "Trainer", "Tom.Trainer", "p", Set.of(User.Role.TRAINER), LocalDate.of(1990, 1, 1), "Address"),
             Set.of(Specialization.YOGA), Set.of(Audience.WOMEN));
     private final Trainee trainee = new Trainee(
-            2L, new User(2L, "Tim", "Trainee", "Tim.Trainee", "p", Set.of(User.Role.TRAINEE)));
+            2L, new User(2L, "Tim", "Trainee", "Tim.Trainee", "p", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address"));
 
     @Test
     void findReturnsEmptyListWithoutQueryingRepositoryWhenNoFilterIsGiven() {

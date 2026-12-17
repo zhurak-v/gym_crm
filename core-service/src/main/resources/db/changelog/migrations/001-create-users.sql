@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS users (
     username TEXT NOT NULL UNIQUE,
     password TEXT NOT NULL,
     status TEXT NOT NULL,
+    date_of_birth DATE DEFAULT NULL,
+    address TEXT DEFAULT NULL,
 
     CONSTRAINT chk_state
         CHECK (state IN ('ACTIVE', 'ARCHIVED')),

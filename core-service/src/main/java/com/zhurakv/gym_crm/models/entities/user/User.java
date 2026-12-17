@@ -5,7 +5,10 @@ import com.zhurakv.gym_crm.models.record.RecordState;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Collections;
+import java.util.Optional;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -55,6 +58,12 @@ public class User extends AbstractEntity<Long> {
     @Column(name = "role", nullable = false)
     private Set<Role> roles;
 
+    @Column(name = "date_of_birth")
+    private LocalDate dateOfBirth;
+
+    @Column(name = "address")
+    private String address;
+
     public User(
             final Long id,
             final Instant createdAt,
@@ -65,7 +74,9 @@ public class User extends AbstractEntity<Long> {
             final String username,
             final String password,
             final UserStatus status,
-            final Set<Role> roles
+            final Set<Role> roles,
+            final LocalDate dateOfBirth,
+            final String address
     ) {
         super(id, createdAt, updatedAt, state);
         this.firstName = firstName;
@@ -74,6 +85,8 @@ public class User extends AbstractEntity<Long> {
         this.password = password;
         this.status = status;
         this.roles = Set.copyOf(roles);
+        this.dateOfBirth = dateOfBirth;
+        this.address = address;
     }
 
     public User(
@@ -82,7 +95,9 @@ public class User extends AbstractEntity<Long> {
             final String lastName,
             final String username,
             final String password,
-            final Set<Role> roles
+            final Set<Role> roles,
+            final LocalDate dateOfBirth,
+            final String address
     ) {
         super(id);
         this.firstName = firstName;
@@ -91,6 +106,8 @@ public class User extends AbstractEntity<Long> {
         this.password = password;
         this.status = UserStatus.ACTIVE;
         this.roles = Set.copyOf(roles);
+        this.dateOfBirth = dateOfBirth;
+        this.address = address;
     }
 
     protected User() {
@@ -145,8 +162,32 @@ public class User extends AbstractEntity<Long> {
         return Collections.unmodifiableSet(this.roles);
     }
 
+    public void addRole(final Role role) {
+        final Set<Role> updated = new HashSet<>(this.roles);
+        updated.add(role);
+        this.roles = Set.copyOf(updated);
+    }
+
     public boolean hasRole(final Role role) {
         return this.roles.contains(role);
+    }
+
+    public Optional<LocalDate> dateOfBirth() {
+        return Optional.ofNullable(this.dateOfBirth);
+    }
+
+    public Optional<String> address() {
+        return Optional.ofNullable(this.address);
+    }
+
+    public LocalDate setDateOfBirth(final LocalDate dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
+        return this.dateOfBirth;
+    }
+
+    public String setAddress(final String address) {
+        this.address = address;
+        return this.address;
     }
 
 }

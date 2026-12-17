@@ -22,6 +22,9 @@ public interface UserService {
     UserResult update(@NotNull final UpdateUserDto dto);
 
     @NotNull
+    UserResult addRole(@NotNull final AddRoleDto dto);
+
+    @NotNull
     UserResult changeStatus(@NotNull final ChangeStatusDto dto);
 
 }

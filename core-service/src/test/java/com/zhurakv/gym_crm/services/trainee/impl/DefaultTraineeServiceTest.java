@@ -18,6 +18,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDate;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -36,6 +37,8 @@ class DefaultTraineeServiceTest {
     @Mock
     private UserService userService;
     @Mock
+    private com.zhurakv.gym_crm.repositories.user.UserRepositoryReader userRepositoryReader;
+    @Mock
     private TraineeRepositoryReader reader;
     @Mock
     private TraineeRepositoryWriter writer;
@@ -46,9 +49,9 @@ class DefaultTraineeServiceTest {
     void createCreatesUserAndSavesTraineeWithGeneratedId() {
         // Arrange
         final CreateUserDto createUserDto = new CreateUserDto(
-                "John", "Smith", "secret", Set.of(User.Role.TRAINEE));
+                "John", "Smith", "secret", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
         final User user = new User(
-                1L, "John", "Smith", "John.Smith", "secret", Set.of(User.Role.TRAINEE));
+                1L, "John", "Smith", "John.Smith", "secret", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
         when(this.userService.create(createUserDto)).thenReturn(user);
         when(this.identifierGenerator.generate()).thenReturn(5L);
         when(this.writer.save(any(Trainee.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -68,11 +71,11 @@ class DefaultTraineeServiceTest {
     @Test
     void createEnsuresTraineeRoleWhenMissingFromCreateUserDto() {
         // Arrange
-        final CreateUserDto inputUserDto = new CreateUserDto("John", "Smith", "secret", Set.of());
+        final CreateUserDto inputUserDto = new CreateUserDto("John", "Smith", "secret", Set.of(), LocalDate.of(1990, 1, 1), "Address");
         final CreateUserDto expectedUserDto = new CreateUserDto(
-                "John", "Smith", "secret", Set.of(User.Role.TRAINEE));
+                "John", "Smith", "secret", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
         final User user = new User(
-                1L, "John", "Smith", "John.Smith", "secret", Set.of(User.Role.TRAINEE));
+                1L, "John", "Smith", "John.Smith", "secret", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
         when(this.userService.create(expectedUserDto)).thenReturn(user);
         when(this.identifierGenerator.generate()).thenReturn(5L);
         when(this.writer.save(any(Trainee.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -89,7 +92,7 @@ class DefaultTraineeServiceTest {
     void createDoesNotSaveTraineeWhenUserCreationFails() {
         // Arrange
         final CreateUserDto createUserDto = new CreateUserDto(
-                "John", "Smith", "secret", Set.of(User.Role.TRAINEE));
+                "John", "Smith", "secret", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
         when(this.userService.create(createUserDto)).thenThrow(new IllegalStateException("boom"));
 
         // Act & Assert
@@ -101,7 +104,7 @@ class DefaultTraineeServiceTest {
     void deleteReturnsDeletedTraineeWhenNotArchived() {
         // Arrange
         final Trainee trainee = new Trainee(
-                3L, new User(1L, "John", "Smith", "John.Smith", "p", Set.of(User.Role.TRAINEE)));
+                3L, new User(1L, "John", "Smith", "John.Smith", "p", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address"));
         when(this.reader.archived(3L)).thenReturn(false);
         when(this.writer.delete(3L)).thenReturn(trainee);
 
@@ -136,6 +139,38 @@ class DefaultTraineeServiceTest {
 
         // Act & Assert
         assertThrows(NotFoundException.class, () -> this.service.delete(new DeleteDto(3L)));
+        verifyNoInteractions(this.writer);
+    }
+
+    @Test
+    void attachToUserGrantsRoleAndCreatesProfileForExistingUser() {
+        // Arrange
+        final User user = new User(1L, "John", "Smith", "John.Smith", "p", Set.of(User.Role.TRAINER), LocalDate.of(1990, 1, 1), "Address");
+        when(this.userRepositoryReader.find(1L)).thenReturn(java.util.Optional.of(user));
+        when(this.reader.findByUserId(1L)).thenReturn(java.util.Optional.empty());
+        when(this.identifierGenerator.generate()).thenReturn(5L);
+        when(this.writer.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        final var result = this.service.attachToUser(new com.zhurakv.gym_crm.models.dtos.trainee.AttachTraineeDto(1L));
+
+        // Assert
+        assertEquals(5L, result.entityResult().id());
+        verify(this.userService).addRole(new com.zhurakv.gym_crm.models.dtos.user.AddRoleDto(1L, User.Role.TRAINEE));
+    }
+
+    @Test
+    void attachToUserThrowsConflictWhenProfileAlreadyExists() {
+        // Arrange
+        final User user = new User(1L, "John", "Smith", "John.Smith", "p", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
+        when(this.userRepositoryReader.find(1L)).thenReturn(java.util.Optional.of(user));
+        when(this.reader.findByUserId(1L)).thenReturn(java.util.Optional.of(new Trainee(5L, user)));
+
+        // Act & Assert
+        assertThrows(
+                com.zhurakv.gym_crm.models.exceptions.ConflictException.class,
+                () -> this.service.attachToUser(new com.zhurakv.gym_crm.models.dtos.trainee.AttachTraineeDto(1L))
+        );
         verifyNoInteractions(this.writer);
     }
 

@@ -69,44 +69,58 @@ public class DefaultAuthService implements AuthService {
 
     @Override
     @Transactional
-    public AuthResult register(final RegisterTraineeDto dto) {
+    public CredentialsResult register(final RegisterTraineeDto dto) {
         final GeneratedPassword password = this.credentialsService.generate();
         final TraineeResult trainee = this.traineeService.create(
-                new CreateTraineeDto(this.userDto(dto.firstName(), dto.lastName(), password, User.Role.TRAINEE))
+                new CreateTraineeDto(this.userDto(dto.register(), password, User.Role.TRAINEE))
         );
-        return this.startSession(trainee.userResult(), password);
+        return this.notifyCredentials(trainee.userResult(), password);
     }
 
     @Override
     @Transactional
-    public AuthResult register(final RegisterTrainerDto dto) {
+    public CredentialsResult register(final RegisterTrainerDto dto) {
         final GeneratedPassword password = this.credentialsService.generate();
         final TrainerResult trainer = this.trainerService.create(new CreateTrainerDto(
-                this.userDto(dto.firstName(), dto.lastName(), password, User.Role.TRAINER),
+                this.userDto(dto.register(), password, User.Role.TRAINER),
                 dto.specializations(),
                 dto.audiences()
         ));
-        return this.startSession(trainer.userResult(), password);
+        return this.notifyCredentials(trainer.userResult(), password);
     }
 
     private CreateUserDto userDto(
-            final String firstName,
-            final String lastName,
+            final RegisterDto dto,
             final GeneratedPassword password,
             final User.Role role
     ) {
-        return new CreateUserDto(firstName, lastName, password.hashed(), Set.of(role));
+        return new CreateUserDto(
+                dto.firstName(),
+                dto.lastName(),
+                password.hashed(),
+                Set.of(role),
+                dto.dateOfBirth(),
+                dto.address()
+        );
     }
 
-    private AuthResult startSession(
+    private CredentialsResult notifyCredentials(
             final UserResult user,
             final GeneratedPassword password
     ) {
         this.passwordNotifier.send(user, password.raw());
-        final SessionResult session = this.sessionService.create(
-                new CreateSessionDto(user.entityResult().id())
-        );
-        return this.issueTokens(session);
+        return new CredentialsResult(user.username(), password.raw());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserResult authenticate(final LoginDto dto) {
+        final User user = this.userRepositoryReader.findByUsername(dto.username())
+                .orElseThrow(() -> new UnauthorizedException("Invalid credentials"));
+        if (!this.passwordHasher.verify(dto.password(), user.password())) {
+            throw new UnauthorizedException("Invalid credentials");
+        }
+        return UserResult.of(user);
     }
 
     @Override
@@ -143,7 +157,7 @@ public class DefaultAuthService implements AuthService {
     @Override
     @Transactional
     public void changePassword(final ChangePasswordDto dto) {
-        final User user = this.userRepositoryReader.find(dto.userId())
+        final User user = this.userRepositoryReader.findByUsername(dto.username())
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
         if (!this.passwordHasher.verify(dto.oldPassword(), user.password())) {
