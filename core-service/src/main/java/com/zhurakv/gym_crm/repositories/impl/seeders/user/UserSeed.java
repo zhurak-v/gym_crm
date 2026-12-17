@@ -5,6 +5,7 @@ import com.zhurakv.gym_crm.models.record.RecordState;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Set;
 
 public record UserSeed(
@@ -17,5 +18,7 @@ public record UserSeed(
         @NotNull String username,
         @NotNull String password,
         @NotNull User.UserStatus status,
-        @NotNull Set<User.Role> roles
+        @NotNull Set<User.Role> roles,
+        @NotNull LocalDate dateOfBirth,
+        @NotNull String address
 ) {}

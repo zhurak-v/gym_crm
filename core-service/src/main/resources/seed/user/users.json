@@ -10,7 +10,9 @@
     "username": "Volodymyr.Zhurakivskyi",
     "password": "$argon2id$v=19$m=65536,t=3,p=1$O32FBtewqf1mPcdfesOwAQ$PfJB7GUv5VGSE7smE5x4zURc7+wrqn9FuQ0FMTheNm8",
     "status": "ACTIVE",
-    "roles": ["TRAINEE"]
+    "roles": ["TRAINEE"],
+    "dateOfBirth": "1995-03-14",
+    "address": "Kyiv, Khreshchatyk St 1"
   },
   {
     "id": 2,
@@ -22,7 +24,9 @@
     "username": "Oleksandr.Cherniak",
     "password": "$argon2id$v=19$m=65536,t=3,p=1$4AtrTJEY2kDDrUYrVQ9BJQ$kgO35c+fLAa4v7DoQZwSv037PRsmEN0IS2ypxq51lws",
     "status": "ACTIVE",
-    "roles": ["TRAINEE"]
+    "roles": ["TRAINEE"],
+    "dateOfBirth": "1992-07-21",
+    "address": "Lviv, Rynok Sq 5"
   },
   {
     "id": 3,
@@ -34,7 +38,9 @@
     "username": "Andrii.Kovalchuk",
     "password": "$argon2id$v=19$m=65536,t=3,p=1$5bmLgytKFdua57FLfgLofg$mKrU5siGPy7pwOT7Wrr5/DNiPJcm6pyKTzmhiu81IA4",
     "status": "ACTIVE",
-    "roles": ["TRAINER"]
+    "roles": ["TRAINER"],
+    "dateOfBirth": "1988-11-05",
+    "address": "Odesa, Derybasivska St 10"
   },
   {
     "id": 4,
@@ -46,7 +52,9 @@
     "username": "Maksym.Melnyk",
     "password": "$argon2id$v=19$m=65536,t=3,p=1$3FleLS70fl0AF7L9bOuH6Q$wf8eivkqm8Z2L9rd+4ZMU5s+bYPgTrU9kmAI2SQFY7A",
     "status": "SUSPENDED",
-    "roles": ["TRAINEE"]
+    "roles": ["TRAINEE"],
+    "dateOfBirth": "1990-01-30",
+    "address": "Kharkiv, Sumska St 20"
   },
   {
     "id": 5,
@@ -58,7 +66,9 @@
     "username": "Dmytro.Bondarenko",
     "password": "$argon2id$v=19$m=65536,t=3,p=1$m1qTlbbVXbvVpSxzw+9F1Q$7Z3d++jtnYVpDZ/Q+SlQLORo12qKRZbs7hD5lHajw8o",
     "status": "ACTIVE",
-    "roles": ["TRAINEE"]
+    "roles": ["TRAINEE"],
+    "dateOfBirth": "1997-09-12",
+    "address": "Dnipro, Yavornytskoho Ave 3"
   },
   {
     "id": 6,
@@ -70,6 +80,8 @@
     "username": "Taras.Moroz",
     "password": "$argon2id$v=19$m=65536,t=3,p=1$5P9CoBrSXRTS5ROns9n9+w$rXaE3HKSlKjkTEpwILVtv5F5Ha41fmexJgeWUbDgjKQ",
     "status": "BANNED",
-    "roles": ["TRAINER"]
+    "roles": ["TRAINER"],
+    "dateOfBirth": "1985-05-25",
+    "address": "Poltava, Soborności St 7"
   }
 ]

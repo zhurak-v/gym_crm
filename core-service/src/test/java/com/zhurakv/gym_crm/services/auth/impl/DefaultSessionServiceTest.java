@@ -16,6 +16,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDate;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
@@ -61,7 +62,7 @@ class DefaultSessionServiceTest {
     @Test
     void createSavesSessionWithGeneratedIdRolesAndConfiguredExpirationWhenUserExists() {
         // Arrange
-        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed", Set.of(User.Role.TRAINEE));
+        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
         final Set<User.Role> roles = Set.of(User.Role.TRAINEE);
         when(this.userRepositoryReader.find(1L)).thenReturn(Optional.of(user));
         when(this.identifierGenerator.generate()).thenReturn(20L);
@@ -211,8 +212,24 @@ class DefaultSessionServiceTest {
         verifyNoInteractions(this.sessionRepositoryWriter);
     }
 
+    @Test
+    void deleteExpiredDeletesEveryExpiredSessionAndReturnsCount() {
+        // Arrange
+        final Session first = activeSession(1L, Instant.now().minusSeconds(10));
+        final Session second = activeSession(2L, Instant.now().minusSeconds(20));
+        when(this.sessionRepositoryReader.findExpired(any(Instant.class))).thenReturn(java.util.List.of(first, second));
+
+        // Act
+        final int removed = this.service.deleteExpired();
+
+        // Assert
+        assertEquals(2, removed);
+        verify(this.sessionRepositoryWriter).delete(1L);
+        verify(this.sessionRepositoryWriter).delete(2L);
+    }
+
     private static Session activeSession(final long id, final Instant expiresAt) {
-        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed", Set.of(User.Role.TRAINEE));
+        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
         return new Session(id, user, expiresAt);
     }
 

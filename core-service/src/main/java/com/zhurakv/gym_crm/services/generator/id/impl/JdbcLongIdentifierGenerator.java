@@ -11,8 +11,6 @@ import java.sql.SQLException;
 public class JdbcLongIdentifierGenerator implements IdentifierGenerator<Long> {
 
     private static final String SQL = """
-       SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
-    
        UPDATE identifier_sequence
        SET last_id = last_id + 1
        WHERE id = TRUE

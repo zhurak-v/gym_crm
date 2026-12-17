@@ -1,15 +1,19 @@
 package com.zhurakv.gym_crm.services.auth;
 
 import com.zhurakv.gym_crm.models.dtos.auth.*;
+import com.zhurakv.gym_crm.models.dtos.user.UserResult;
 import jakarta.validation.constraints.NotNull;
 
 public interface AuthService {
 
     @NotNull
-    AuthResult register(@NotNull final RegisterTraineeDto dto);
+    CredentialsResult register(@NotNull final RegisterTraineeDto dto);
 
     @NotNull
-    AuthResult register(@NotNull final RegisterTrainerDto dto);
+    CredentialsResult register(@NotNull final RegisterTrainerDto dto);
+
+    @NotNull
+    UserResult authenticate(@NotNull final LoginDto dto);
 
     @NotNull
     AuthResult login(@NotNull final LoginDto dto);

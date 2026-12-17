@@ -3,6 +3,7 @@ package com.zhurakv.gym_crm.services.user.impl;
 import com.zhurakv.gym_crm.models.dtos.DeleteDto;
 import com.zhurakv.gym_crm.models.dtos.user.*;
 import com.zhurakv.gym_crm.models.entities.user.User;
+import com.zhurakv.gym_crm.models.exceptions.ConflictException;
 import com.zhurakv.gym_crm.models.exceptions.NotFoundException;
 import com.zhurakv.gym_crm.models.pagination.Pagination;
 import com.zhurakv.gym_crm.repositories.user.UserRepositoryReader;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -59,7 +61,9 @@ public class DefaultUserService implements UserService {
                 dto.lastName(),
                 username,
                 dto.password(),
-                dto.roles()
+                dto.roles(),
+                dto.dateOfBirth(),
+                dto.address()
         );
 
         return this.userRepositoryWriter.save(user);
@@ -84,8 +88,10 @@ public class DefaultUserService implements UserService {
 
         final boolean isFirstNameEqual = user.firstName().equals(dto.firstName());
         final boolean isLastNameEqual = user.lastName().equals(dto.lastName());
+        final boolean isDateOfBirthEqual = Objects.equals(user.dateOfBirth().orElse(null), dto.dateOfBirth());
+        final boolean isAddressEqual = Objects.equals(user.address().orElse(null), dto.address());
 
-        if (isFirstNameEqual && isLastNameEqual) {
+        if (isFirstNameEqual && isLastNameEqual && isDateOfBirthEqual && isAddressEqual) {
             return UserResult.of(user);
         }
 
@@ -95,6 +101,14 @@ public class DefaultUserService implements UserService {
 
         if (!isLastNameEqual) {
             user.setLastName(dto.lastName());
+        }
+
+        if (!isDateOfBirthEqual) {
+            user.setDateOfBirth(dto.dateOfBirth());
+        }
+
+        if (!isAddressEqual) {
+            user.setAddress(dto.address());
         }
 
         final User updatedUser = this.userRepositoryWriter.update(user);
@@ -115,6 +129,19 @@ public class DefaultUserService implements UserService {
         final User updatedUser = this.userRepositoryWriter.update(user);
 
         return UserResult.of(updatedUser);
+    }
+
+    @Override
+    @Transactional
+    public UserResult addRole(final AddRoleDto dto) {
+        final User user = this.fetchUser(dto.userId());
+
+        if (user.hasRole(dto.role())) {
+            throw new ConflictException("User already has the role " + dto.role());
+        }
+
+        user.addRole(dto.role());
+        return UserResult.of(this.userRepositoryWriter.update(user));
     }
 
     private User fetchUser(final Long id) {

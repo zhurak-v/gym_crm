@@ -34,6 +34,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDate;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.Set;
@@ -76,17 +77,15 @@ class DefaultAuthServiceTest {
     @Test
     void registerTraineeCreatesTraineeNotifiesPasswordStartsSessionAndIssuesTokens() {
         // Arrange
-        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed-pass", Set.of(User.Role.TRAINEE));
+        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed-pass", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
         final Trainee trainee = new Trainee(10L, user);
         final TraineeResult traineeResult = TraineeResult.of(trainee);
         final SessionResult session = sessionResult(50L, user, Set.of(User.Role.TRAINEE));
         when(this.credentialsService.generate()).thenReturn(new GeneratedPassword("raw-pass", "hashed-pass"));
         when(this.traineeService.create(any(CreateTraineeDto.class))).thenReturn(traineeResult);
-        when(this.sessionService.create(new CreateSessionDto(1L))).thenReturn(session);
-        this.stubTokens("access-token", "refresh-token");
-
+        
         // Act
-        final AuthResult result = this.service.register(new RegisterTraineeDto("John", "Smith"));
+        final CredentialsResult result = this.service.register(new RegisterTraineeDto(new RegisterDto("John", "Smith", LocalDate.of(1990, 1, 1), "Address")));
 
         // Assert
         final ArgumentCaptor<CreateTraineeDto> createCaptor = ArgumentCaptor.forClass(CreateTraineeDto.class);
@@ -96,15 +95,14 @@ class DefaultAuthServiceTest {
         assertEquals("hashed-pass", createCaptor.getValue().createUserDto().password());
         assertEquals(Set.of(User.Role.TRAINEE), createCaptor.getValue().createUserDto().roles());
         verify(this.passwordNotifier).send(traineeResult.userResult(), "raw-pass");
-        verify(this.sessionService).create(new CreateSessionDto(1L));
-        assertEquals(new AuthResult("access-token", "refresh-token"), result);
-        this.verifyTokenSubjects(1L, 50L);
+        assertEquals(new CredentialsResult("John.Smith", "raw-pass"), result);
+        verifyNoInteractions(this.sessionService, this.tokenService);
     }
 
     @Test
     void registerTrainerCreatesTrainerNotifiesPasswordStartsSessionAndIssuesTokens() {
         // Arrange
-        final User user = new User(2L, "Jane", "Doe", "Jane.Doe", "hashed-pass", Set.of(User.Role.TRAINER));
+        final User user = new User(2L, "Jane", "Doe", "Jane.Doe", "hashed-pass", Set.of(User.Role.TRAINER), LocalDate.of(1990, 1, 1), "Address");
         final Set<Specialization> specializations = Set.of(Specialization.YOGA);
         final Set<Audience> audiences = Set.of(Audience.WOMEN);
         final Trainer trainer = new Trainer(20L, user, specializations, audiences);
@@ -112,12 +110,14 @@ class DefaultAuthServiceTest {
         final SessionResult session = sessionResult(60L, user, Set.of(User.Role.TRAINER));
         when(this.credentialsService.generate()).thenReturn(new GeneratedPassword("raw-pass", "hashed-pass"));
         when(this.trainerService.create(any(CreateTrainerDto.class))).thenReturn(trainerResult);
-        when(this.sessionService.create(new CreateSessionDto(2L))).thenReturn(session);
-        this.stubTokens("access-token", "refresh-token");
-
+        
         // Act
-        final AuthResult result = this.service.register(
-                new RegisterTrainerDto("Jane", "Doe", specializations, audiences));
+        final CredentialsResult result = this.service.register(
+                new RegisterTrainerDto(
+                        new RegisterDto("Jane", "Doe", LocalDate.of(1990, 1, 1), "Address"),
+                        specializations,
+                        audiences
+                ));
 
         // Assert
         final ArgumentCaptor<CreateTrainerDto> createCaptor = ArgumentCaptor.forClass(CreateTrainerDto.class);
@@ -129,16 +129,15 @@ class DefaultAuthServiceTest {
         assertEquals(specializations, createCaptor.getValue().specializations());
         assertEquals(audiences, createCaptor.getValue().audiences());
         verify(this.passwordNotifier).send(trainerResult.userResult(), "raw-pass");
-        verify(this.sessionService).create(new CreateSessionDto(2L));
-        assertEquals(new AuthResult("access-token", "refresh-token"), result);
-        this.verifyTokenSubjects(2L, 60L);
+        assertEquals(new CredentialsResult("Jane.Doe", "raw-pass"), result);
+        verifyNoInteractions(this.sessionService, this.tokenService);
     }
 
     @Test
     void loginCreatesSessionWithUserRolesAndIssuesTokensWhenCredentialsValid() {
         // Arrange
         final Set<User.Role> expectedRoles = Set.of(User.Role.TRAINEE);
-        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed-pass", expectedRoles);
+        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed-pass", expectedRoles, LocalDate.of(1990, 1, 1), "Address");
         final SessionResult session = sessionResult(70L, user, expectedRoles);
         when(this.userRepositoryReader.findByUsername("John.Smith")).thenReturn(Optional.of(user));
         when(this.passwordHasher.verify("raw-pass", "hashed-pass")).thenReturn(true);
@@ -158,7 +157,7 @@ class DefaultAuthServiceTest {
     void loginCreatesSessionWithAllUserRolesWhenUserHasMultipleRoles() {
         // Arrange
         final Set<User.Role> expectedRoles = Set.of(User.Role.TRAINEE, User.Role.TRAINER);
-        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed-pass", expectedRoles);
+        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed-pass", expectedRoles, LocalDate.of(1990, 1, 1), "Address");
         final SessionResult session = sessionResult(71L, user, expectedRoles);
         when(this.userRepositoryReader.findByUsername("John.Smith")).thenReturn(Optional.of(user));
         when(this.passwordHasher.verify("raw-pass", "hashed-pass")).thenReturn(true);
@@ -177,7 +176,7 @@ class DefaultAuthServiceTest {
     void loginCreatesSessionWithAdminRoleWhenUserIsAdmin() {
         // Arrange
         final Set<User.Role> expectedRoles = Set.of(User.Role.ADMIN);
-        final User user = new User(3L, "Ada", "Admin", "Ada.Admin", "hashed-pass", expectedRoles);
+        final User user = new User(3L, "Ada", "Admin", "Ada.Admin", "hashed-pass", expectedRoles, LocalDate.of(1990, 1, 1), "Address");
         final SessionResult session = sessionResult(72L, user, expectedRoles);
         when(this.userRepositoryReader.findByUsername("Ada.Admin")).thenReturn(Optional.of(user));
         when(this.passwordHasher.verify("raw-pass", "hashed-pass")).thenReturn(true);
@@ -213,7 +212,7 @@ class DefaultAuthServiceTest {
     @Test
     void loginThrowsUnauthorizedWhenPasswordDoesNotMatch() {
         // Arrange
-        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed-pass", Set.of(User.Role.TRAINEE));
+        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed-pass", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
         when(this.userRepositoryReader.findByUsername("John.Smith")).thenReturn(Optional.of(user));
         when(this.passwordHasher.verify("wrong-pass", "hashed-pass")).thenReturn(false);
 
@@ -232,7 +231,7 @@ class DefaultAuthServiceTest {
     @Test
     void loginThrowsUnauthorizedWhenUserHasNoRoles() {
         // Arrange
-        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed-pass", Set.of());
+        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed-pass", Set.of(), LocalDate.of(1990, 1, 1), "Address");
         when(this.userRepositoryReader.findByUsername("John.Smith")).thenReturn(Optional.of(user));
         when(this.passwordHasher.verify("raw-pass", "hashed-pass")).thenReturn(true);
 
@@ -251,7 +250,7 @@ class DefaultAuthServiceTest {
     @Test
     void refreshParsesRefreshTokenLoadsActiveSessionAndIssuesNewTokens() {
         // Arrange
-        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed-pass", Set.of(User.Role.TRAINEE));
+        final User user = new User(1L, "John", "Smith", "John.Smith", "hashed-pass", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
         final Token parsed = new Token(99L, 80L, NOW, NOW.plusSeconds(600));
         final SessionResult session = sessionResult(80L, user, Set.of(User.Role.TRAINEE));
         when(this.tokenService.parse("refresh-jwt", TokenType.REFRESH)).thenReturn(parsed);
@@ -293,12 +292,12 @@ class DefaultAuthServiceTest {
     @Test
     void changePasswordUpdatesUserPasswordWhenOldPasswordMatches() {
         // Arrange
-        final User user = new User(1L, "John", "Smith", "John.Smith", "old-hashed-pass", Set.of(User.Role.TRAINEE));
-        when(this.userRepositoryReader.find(1L)).thenReturn(Optional.of(user));
+        final User user = new User(1L, "John", "Smith", "John.Smith", "old-hashed-pass", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
+        when(this.userRepositoryReader.findByUsername("John.Smith")).thenReturn(Optional.of(user));
         when(this.passwordHasher.verify("old-pass", "old-hashed-pass")).thenReturn(true);
         when(this.passwordHasher.hash("new-pass")).thenReturn("new-hashed-pass");
 
-        final ChangePasswordDto dto = new ChangePasswordDto(1L, "old-pass", "new-pass");
+        final ChangePasswordDto dto = new ChangePasswordDto("John.Smith", "old-pass", "new-pass");
 
         // Act
         this.service.changePassword(dto);
@@ -312,11 +311,11 @@ class DefaultAuthServiceTest {
     @Test
     void changePasswordThrowsUnauthorizedWhenOldPasswordDoesNotMatch() {
         // Arrange
-        final User user = new User(1L, "John", "Smith", "John.Smith", "old-hashed-pass", Set.of(User.Role.TRAINEE));
-        when(this.userRepositoryReader.find(1L)).thenReturn(Optional.of(user));
+        final User user = new User(1L, "John", "Smith", "John.Smith", "old-hashed-pass", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address");
+        when(this.userRepositoryReader.findByUsername("John.Smith")).thenReturn(Optional.of(user));
         when(this.passwordHasher.verify("wrong-pass", "old-hashed-pass")).thenReturn(false);
 
-        final ChangePasswordDto dto = new ChangePasswordDto(1L, "wrong-pass", "new-pass");
+        final ChangePasswordDto dto = new ChangePasswordDto("John.Smith", "wrong-pass", "new-pass");
 
         // Act
         final UnauthorizedException exception = assertThrows(
@@ -333,9 +332,9 @@ class DefaultAuthServiceTest {
     @Test
     void changePasswordThrowsNotFoundWhenUserDoesNotExist() {
         // Arrange
-        when(this.userRepositoryReader.find(1L)).thenReturn(Optional.empty());
+        when(this.userRepositoryReader.findByUsername("John.Smith")).thenReturn(Optional.empty());
 
-        final ChangePasswordDto dto = new ChangePasswordDto(1L, "old-pass", "new-pass");
+        final ChangePasswordDto dto = new ChangePasswordDto("John.Smith", "old-pass", "new-pass");
 
         // Act
         assertThrows(
