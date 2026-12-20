@@ -1,26 +1,33 @@
-
 package com.zhurakv.gym_crm.controllers.openapi;
 
 import com.zhurakv.gym_crm.controllers.auth.AuthController;
 import com.zhurakv.gym_crm.controllers.trainee.TraineeController;
-import com.zhurakv.gym_crm.controllers.trainingtype.TrainingTypeController;
+import com.zhurakv.gym_crm.controllers.trainer.TrainerController;
+import com.zhurakv.gym_crm.controllers.training.TrainingController;
+import com.zhurakv.gym_crm.controllers.user.UserController;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.GenericApplicationContext;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 class OpenApiControllerTest {
 
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
     @Test
-    void apiDocsDescribesAnnotatedControllers() throws Exception {
+    void apiDocsDescribesAllControllersWithoutTrainingTypeEndpoint() throws Exception {
         // Arrange
         final GenericApplicationContext context = new GenericApplicationContext();
-        context.registerBean(TrainingTypeController.class);
+        context.registerBean(AuthController.class, () -> mock(AuthController.class));
+        context.registerBean(UserController.class, () -> mock(UserController.class));
+        context.registerBean(TraineeController.class, () -> mock(TraineeController.class));
+        context.registerBean(TrainerController.class, () -> mock(TrainerController.class));
+        context.registerBean(TrainingController.class, () -> mock(TrainingController.class));
         context.refresh();
 
         final OpenApiController controller = new OpenApiController(context);
@@ -30,7 +37,21 @@ class OpenApiControllerTest {
 
         // Assert
         assertEquals("Gym CRM API", json.at("/info/title").asString());
-        assertTrue(json.at("/paths").has("/training-types"));
+        final JsonNode paths = json.at("/paths");
+        assertFalse(paths.has("/training-types"));
+        assertTrue(paths.has("/trainings"));
+        assertFalse(paths.has("/trainings/create"));
+        assertFalse(paths.has("/trainings/by-ids"));
+        assertTrue(paths.has("/trainings/types"));
+        assertTrue(paths.has("/trainings/{id}"));
+        assertTrue(paths.has("/trainers"));
+        assertTrue(paths.has("/trainers/free"));
+        assertTrue(paths.has("/trainers/{id}"));
+        assertTrue(paths.has("/trainers/{username}/trainees"));
+        assertTrue(paths.has("/trainees/id/{id}"));
+        assertTrue(paths.has("/users/me"));
+        assertTrue(paths.has("/users/{username}"));
+        assertTrue(paths.has("/users/{id}"));
         assertTrue(json.at("/components/securitySchemes").has("bearerAuth"));
 
         // Cleanup
@@ -41,8 +62,9 @@ class OpenApiControllerTest {
     void apiDocsContainsExamples() throws Exception {
         // Arrange
         final GenericApplicationContext context = new GenericApplicationContext();
-        context.registerBean(AuthController.class, () -> org.mockito.Mockito.mock(AuthController.class));
-        context.registerBean(TraineeController.class, () -> org.mockito.Mockito.mock(TraineeController.class));
+        context.registerBean(AuthController.class, () -> mock(AuthController.class));
+        context.registerBean(TraineeController.class, () -> mock(TraineeController.class));
+        context.registerBean(TrainingController.class, () -> mock(TrainingController.class));
         context.refresh();
         final OpenApiController controller = new OpenApiController(context);
 
@@ -53,6 +75,7 @@ class OpenApiControllerTest {
         final JsonNode schemas = json.at("/components/schemas");
         assertEquals("1995-04-12", schemas.at("/TraineeRegistrationRequest/properties/dateOfBirth/example").asString());
         assertEquals("John", schemas.at("/TraineeRegistrationRequest/properties/firstName/example").asString());
+        assertEquals("John.Smith", schemas.at("/CreateTrainingRequest/properties/traineeUsername/example").asString());
         context.close();
     }
 

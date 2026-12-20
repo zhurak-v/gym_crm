@@ -31,15 +31,18 @@ public class BearerAuthenticator {
             return user;
         }
 
-        final String header = request.getHeader("Authorization");
-        if (header == null || !header.startsWith(PREFIX) || header.length() == PREFIX.length()) {
-            throw new UnauthorizedException("Missing or malformed Authorization header");
-        }
-
-        final Token token = this.tokenService.parse(header.substring(PREFIX.length()).trim(), TokenType.ACCESS);
+        final String tokenValue = extractToken(request.getHeader("Authorization"));
+        final Token token = this.tokenService.parse(tokenValue, TokenType.ACCESS);
         final UserResult user = this.sessionService.getActive(token.sessionId()).userResult();
         request.setAttribute(USER_ATTRIBUTE, user);
         return user;
+    }
+
+    public static String extractToken(final String header) {
+        if (header == null || !header.startsWith(PREFIX) || header.substring(PREFIX.length()).isBlank()) {
+            throw new UnauthorizedException("Missing or malformed Authorization header");
+        }
+        return header.substring(PREFIX.length()).trim();
     }
 
 }

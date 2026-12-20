@@ -10,6 +10,9 @@ import java.util.Map;
 final class OpenApiExamples {
 
     private static final Map<String, Object> BY_NAME = Map.ofEntries(
+            Map.entry("id", 1L),
+            Map.entry("trainerId", 1L),
+            Map.entry("traineeId", 2L),
             Map.entry("username", "John.Smith"),
             Map.entry("traineeUsername", "John.Smith"),
             Map.entry("trainerUsername", "Jane.Doe"),
@@ -22,6 +25,8 @@ final class OpenApiExamples {
             Map.entry("address", "12 Main Street, Kyiv"),
             Map.entry("name", "Morning cardio"),
             Map.entry("date", "2026-12-20"),
+            Map.entry("startedAt", "2026-12-20T10:00:00Z"),
+            Map.entry("finishedAt", "2026-12-20T11:00:00Z"),
             Map.entry("durationMinutes", 60),
             Map.entry("duration", 60),
             Map.entry("accessToken", "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.signature"),
@@ -30,13 +35,22 @@ final class OpenApiExamples {
             Map.entry("counterpartName", "Jane.Doe")
     );
 
-    private static final Map<String, Object> PARAMETERS = Map.of(
-            "username", "John.Smith",
-            "periodFrom", "2026-01-01",
-            "periodTo", "2026-12-31",
-            "trainerName", "Jane.Doe",
-            "traineeName", "John.Smith",
-            "trainingType", "FITNESS"
+    private static final Map<String, Object> PARAMETERS = Map.ofEntries(
+            Map.entry("id", 1L),
+            Map.entry("trainerId", 1L),
+            Map.entry("traineeId", 2L),
+            Map.entry("username", "John.Smith"),
+            Map.entry("periodFrom", "2026-01-01"),
+            Map.entry("periodTo", "2026-12-31"),
+            Map.entry("fromDate", "2026-01-01"),
+            Map.entry("toDate", "2026-12-31"),
+            Map.entry("trainerName", "Jane.Doe"),
+            Map.entry("traineeName", "John.Smith"),
+            Map.entry("trainingType", "YOGA"),
+            Map.entry("type", "YOGA"),
+            Map.entry("audience", "WOMEN"),
+            Map.entry("startedAt", "2026-12-20T10:00:00Z"),
+            Map.entry("finishedAt", "2026-12-20T11:00:00Z")
     );
 
     private OpenApiExamples() {}

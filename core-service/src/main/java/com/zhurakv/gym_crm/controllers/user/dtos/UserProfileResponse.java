@@ -10,6 +10,7 @@ import java.util.Set;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record UserProfileResponse(
+        @JsonProperty("id") Long id,
         @JsonProperty("username") String username,
         @JsonProperty("firstName") String firstName,
         @JsonProperty("lastName") String lastName,
@@ -21,6 +22,7 @@ public record UserProfileResponse(
 
     public static UserProfileResponse of(final UserResult user) {
         return new UserProfileResponse(
+                user.entityResult().id(),
                 user.username(),
                 user.firstName(),
                 user.lastName(),

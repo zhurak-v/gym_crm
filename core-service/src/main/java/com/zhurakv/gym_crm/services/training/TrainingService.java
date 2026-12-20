@@ -17,6 +17,9 @@ public interface TrainingService {
     List<TrainingResult> findByCriteria(@NotNull final FindTrainingDto dto);
 
     @NotNull
+    TrainingResult findById(@NotNull final Long id);
+
+    @NotNull
     TrainingResult add(@NotNull final AddTrainingDto dto);
 
     @NotNull

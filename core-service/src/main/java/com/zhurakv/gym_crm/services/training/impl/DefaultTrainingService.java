@@ -78,6 +78,12 @@ public class DefaultTrainingService implements TrainingService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public TrainingResult findById(final Long id) {
+        return TrainingResult.of(this.fetchTraining(id));
+    }
+
+    @Override
     @Transactional
     public TrainingResult add(final AddTrainingDto dto) {
         final Trainer trainer = this.userRepositoryReader.findByUsername(dto.trainerUsername())

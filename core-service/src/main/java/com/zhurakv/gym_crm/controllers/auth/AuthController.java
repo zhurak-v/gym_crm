@@ -1,12 +1,13 @@
 package com.zhurakv.gym_crm.controllers.auth;
 
-import com.zhurakv.gym_crm.controllers.security.Authorize;
 import com.zhurakv.gym_crm.controllers.auth.dtos.AccessTokenResponse;
+import com.zhurakv.gym_crm.controllers.auth.dtos.ChangeLoginRequest;
+import com.zhurakv.gym_crm.controllers.auth.dtos.LoginRequest;
+import com.zhurakv.gym_crm.controllers.common.AuthSessionHelper;
+import com.zhurakv.gym_crm.controllers.security.Authorize;
+import com.zhurakv.gym_crm.controllers.security.BearerAuthenticator;
 import com.zhurakv.gym_crm.controllers.security.CurrentUser;
 import com.zhurakv.gym_crm.controllers.security.RefreshTokenCookie;
-import com.zhurakv.gym_crm.models.dtos.auth.AuthResult;
-import com.zhurakv.gym_crm.models.dtos.auth.LoginDto;
-import com.zhurakv.gym_crm.controllers.auth.dtos.ChangeLoginRequest;
 import com.zhurakv.gym_crm.models.dtos.user.UserResult;
 import com.zhurakv.gym_crm.models.entities.user.User;
 import com.zhurakv.gym_crm.models.exceptions.ForbiddenException;
@@ -21,30 +22,24 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/auth")
-@Tag(name = "Auth", description = "Login and password management")
+@Tag(name = "Auth", description = "Login, token lifecycle and password management")
 public class AuthController {
 
     private final AuthService authService;
-    private final RefreshTokenCookie refreshCookie;
+    private final AuthSessionHelper authSessionHelper;
 
     @Autowired
-    public AuthController(final AuthService authService, final RefreshTokenCookie refreshCookie) {
+    public AuthController(final AuthService authService, final AuthSessionHelper authSessionHelper) {
         this.authService = authService;
-        this.refreshCookie = refreshCookie;
-    }
-
-    private ResponseEntity<AccessTokenResponse> tokens(final AuthResult result) {
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, this.refreshCookie.issue(result.refreshToken()))
-                .body(new AccessTokenResponse(result.accessToken()));
+        this.authSessionHelper = authSessionHelper;
     }
 
     @PostMapping("/login")
@@ -57,8 +52,8 @@ public class AuthController {
                     @ApiResponse(responseCode = "401", description = "Invalid credentials")
             }
     )
-    public ResponseEntity<AccessTokenResponse> login(@Valid @RequestBody final LoginDto request) {
-        return this.tokens(this.authService.login(request));
+    public ResponseEntity<AccessTokenResponse> login(@Valid @RequestBody final LoginRequest request) {
+        return this.authSessionHelper.tokenResponse(this.authService.login(request.toDto()));
     }
 
     @PostMapping("/refresh")
@@ -74,7 +69,7 @@ public class AuthController {
             @Parameter(hidden = true)
             @CookieValue(RefreshTokenCookie.NAME) final String refreshToken
     ) {
-        return this.tokens(this.authService.refresh(refreshToken));
+        return this.authSessionHelper.tokenResponse(this.authService.refresh(refreshToken));
     }
 
     @PostMapping("/logout")
@@ -90,13 +85,12 @@ public class AuthController {
     public ResponseEntity<Void> logout(
             @Parameter(hidden = true) @RequestHeader(HttpHeaders.AUTHORIZATION) final String authorization
     ) {
-        this.authService.logout(authorization.substring("Bearer ".length()).trim());
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, this.refreshCookie.clear())
-                .build();
+        this.authService.logout(BearerAuthenticator.extractToken(authorization));
+        return this.authSessionHelper.clearSessionResponse();
     }
 
     @PutMapping("/password")
+    @Authorize
     @Operation(
             summary = "Change login (password)",
             responses = {
@@ -106,7 +100,6 @@ public class AuthController {
                     @ApiResponse(responseCode = "403", description = "Password of another user")
             }
     )
-    @Authorize
     public ResponseEntity<Void> changePassword(
             @Parameter(hidden = true) @CurrentUser final UserResult user,
             @Valid @RequestBody final ChangeLoginRequest request

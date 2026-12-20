@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Positive;
 
 import java.time.LocalDate;
 
-public record AddTrainingRequest(
+public record CreateTrainingRequest(
         @JsonProperty("traineeUsername")
         @NotBlank String traineeUsername,
         @JsonProperty("trainerUsername")

@@ -1,27 +1,24 @@
 package com.zhurakv.gym_crm.controllers.trainee;
 
 import com.zhurakv.gym_crm.controllers.auth.dtos.RegistrationResponse;
+import com.zhurakv.gym_crm.controllers.common.AuthSessionHelper;
+import com.zhurakv.gym_crm.controllers.common.ValidationSupport;
+import com.zhurakv.gym_crm.controllers.common.dtos.ChangeActivityRequest;
+import com.zhurakv.gym_crm.controllers.common.dtos.TrainerSummaryResponse;
 import com.zhurakv.gym_crm.controllers.security.Authorize;
-import com.zhurakv.gym_crm.controllers.security.RefreshTokenCookie;
-import com.zhurakv.gym_crm.models.exceptions.ValidationException;
-import com.zhurakv.gym_crm.models.dtos.auth.AuthResult;
-import com.zhurakv.gym_crm.models.dtos.auth.LoginDto;
-import com.zhurakv.gym_crm.models.entities.user.User;
-import com.zhurakv.gym_crm.controllers.common.TrainerSummaryResponse;
-import com.zhurakv.gym_crm.controllers.trainee.dtos.ChangeActivityRequest;
 import com.zhurakv.gym_crm.controllers.trainee.dtos.TraineeProfileResponse;
 import com.zhurakv.gym_crm.controllers.trainee.dtos.TraineeRegistrationRequest;
 import com.zhurakv.gym_crm.controllers.trainee.dtos.TrainerTrainedResponse;
 import com.zhurakv.gym_crm.controllers.trainee.dtos.UpdateTraineeRequest;
 import com.zhurakv.gym_crm.controllers.trainee.dtos.UpdateTraineeTrainersRequest;
 import com.zhurakv.gym_crm.controllers.training.dtos.TrainingResponse;
-import com.zhurakv.gym_crm.models.dtos.auth.CredentialsResult;
+import com.zhurakv.gym_crm.models.dtos.DeleteDto;
 import com.zhurakv.gym_crm.models.dtos.trainee.TraineeResult;
 import com.zhurakv.gym_crm.models.dtos.trainer.TrainerResult;
 import com.zhurakv.gym_crm.models.dtos.training.FindUserTrainingsDto;
 import com.zhurakv.gym_crm.models.dtos.user.FindUsersDto;
 import com.zhurakv.gym_crm.models.entities.trainer.Specialization;
-import com.zhurakv.gym_crm.services.auth.AuthService;
+import com.zhurakv.gym_crm.models.entities.user.User;
 import com.zhurakv.gym_crm.services.trainee.TraineeService;
 import com.zhurakv.gym_crm.services.trainer.TrainerService;
 import com.zhurakv.gym_crm.services.training.TrainingService;
@@ -31,8 +28,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -52,25 +47,22 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/trainees")
-@Tag(name = "Trainees", description = "Trainee profile management")
+@Tag(name = "Trainees", description = "Trainee registration, profile, trainers and training history")
 public class TraineeController {
 
-    private final AuthService authService;
-    private final RefreshTokenCookie refreshCookie;
+    private final AuthSessionHelper authSessionHelper;
     private final TraineeService traineeService;
     private final TrainerService trainerService;
     private final TrainingService trainingService;
 
     @Autowired
     public TraineeController(
-            final AuthService authService,
-            final RefreshTokenCookie refreshCookie,
+            final AuthSessionHelper authSessionHelper,
             final TraineeService traineeService,
             final TrainerService trainerService,
             final TrainingService trainingService
     ) {
-        this.authService = authService;
-        this.refreshCookie = refreshCookie;
+        this.authSessionHelper = authSessionHelper;
         this.traineeService = traineeService;
         this.trainerService = trainerService;
         this.trainingService = trainingService;
@@ -87,18 +79,11 @@ public class TraineeController {
             }
     )
     public ResponseEntity<RegistrationResponse> register(@Valid @RequestBody final TraineeRegistrationRequest request) {
-        final CredentialsResult credentials = this.authService.register(request.toDto());
-        final AuthResult tokens = this.authService.login(
-                new LoginDto(credentials.username(), credentials.password())
-        );
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .header(HttpHeaders.SET_COOKIE, this.refreshCookie.issue(tokens.refreshToken()))
-                .body(new RegistrationResponse(
-                        credentials.username(), credentials.password(), tokens.accessToken()
-                ));
+        return this.authSessionHelper.registerTrainee(request.toDto());
     }
 
     @GetMapping("/{username}")
+    @Authorize
     @Operation(
             summary = "Get trainee profile",
             responses = {
@@ -107,12 +92,69 @@ public class TraineeController {
                     @ApiResponse(responseCode = "404", description = "Trainee not found")
             }
     )
-    @Authorize
     public ResponseEntity<TraineeProfileResponse> get(@PathVariable("username") final String username) {
-        return ResponseEntity.ok(profile(this.traineeService.findByUsername(new FindUsersDto(username))));
+        return ResponseEntity.ok(this.profile(this.traineeService.findByUsername(new FindUsersDto(username))));
+    }
+
+    @GetMapping("/{username}/trainers")
+    @Authorize
+    @Operation(
+            summary = "Get trainers the trainee trained with and the ones not yet assigned, with training info"
+    )
+    public ResponseEntity<TrainerTrainedResponse> trainers(@PathVariable("username") final String username) {
+        return ResponseEntity.ok(TrainerTrainedResponse.of(
+                this.trainerService.findTraineeTrainers(new FindUsersDto(username))
+        ));
+    }
+
+    @GetMapping("/{username}/trainers/available")
+    @Authorize
+    @Operation(
+            summary = "Get active trainers not assigned to the trainee",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Trainers list"),
+                    @ApiResponse(responseCode = "404", description = "Trainee not found")
+            }
+    )
+    public ResponseEntity<List<TrainerSummaryResponse>> availableTrainers(
+            @PathVariable("username") final String username
+    ) {
+        return ResponseEntity.ok(
+                this.trainerService.findTraineeTrainers(new FindUsersDto(username)).notTrained().stream()
+                        .map(TrainerSummaryResponse::of)
+                        .toList()
+        );
+    }
+
+    @GetMapping("/{username}/trainings")
+    @Authorize
+    @Operation(
+            summary = "Get trainee trainings list",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Trainings list"),
+                    @ApiResponse(responseCode = "400", description = "Invalid date range"),
+                    @ApiResponse(responseCode = "404", description = "Trainee not found")
+            }
+    )
+    public ResponseEntity<List<TrainingResponse>> trainings(
+            @PathVariable("username") final String username,
+            @RequestParam(value = "periodFrom", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) final LocalDate periodFrom,
+            @RequestParam(value = "periodTo", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) final LocalDate periodTo,
+            @RequestParam(value = "trainerName", required = false) final String trainerName,
+            @RequestParam(value = "trainingType", required = false) final Specialization trainingType
+    ) {
+        ValidationSupport.requireValidDateRange(periodFrom, periodTo, "periodFrom", "periodTo");
+        return ResponseEntity.ok(
+                this.trainingService.findByTrainee(
+                        new FindUserTrainingsDto(username, periodFrom, periodTo, trainerName, trainingType)
+                ).stream().map(TrainingResponse::ofTrainee).toList()
+        );
     }
 
     @PutMapping
+    @Authorize(roles = User.Role.TRAINEE)
     @Operation(
             summary = "Update trainee profile",
             responses = {
@@ -121,67 +163,12 @@ public class TraineeController {
                     @ApiResponse(responseCode = "404", description = "Trainee not found")
             }
     )
-    @Authorize(roles = User.Role.TRAINEE)
     public ResponseEntity<TraineeProfileResponse> update(@Valid @RequestBody final UpdateTraineeRequest request) {
-        return ResponseEntity.ok(profile(this.traineeService.update(request.toDto())));
-    }
-
-    @DeleteMapping("/{username}")
-    @Operation(
-            summary = "Delete trainee profile",
-            description = "Hard delete with cascade deletion of the trainee's trainings",
-            responses = {
-                    @ApiResponse(responseCode = "200", description = "Trainee deleted"),
-                    @ApiResponse(responseCode = "404", description = "Trainee not found")
-            }
-    )
-    @Authorize(roles = User.Role.TRAINEE)
-    public ResponseEntity<Void> delete(@PathVariable("username") final String username) {
-        this.traineeService.deleteByUsername(new FindUsersDto(username));
-        return ResponseEntity.ok().build();
-    }
-
-    @PatchMapping("/active")
-    @Operation(
-            summary = "Activate/De-activate trainee",
-            description = "Not idempotent: repeating the same status returns 409",
-            responses = {
-                    @ApiResponse(responseCode = "200", description = "Status changed"),
-                    @ApiResponse(responseCode = "404", description = "Trainee not found"),
-                    @ApiResponse(responseCode = "409", description = "Status is already set")
-            }
-    )
-    @Authorize(roles = User.Role.TRAINEE)
-    public ResponseEntity<Void> changeActivity(@Valid @RequestBody final ChangeActivityRequest request) {
-        this.traineeService.changeStatus(request.toDto());
-        return ResponseEntity.ok().build();
-    }
-
-    @GetMapping("/{username}/trainers")
-    @Operation(
-            summary = "Get trainers the trainee trained with and the ones not yet assigned, with training info"
-    )
-    @Authorize
-    public ResponseEntity<TrainerTrainedResponse> trainers(@PathVariable("username") final String username) {
-        return ResponseEntity.ok(TrainerTrainedResponse.of(this.trainerService.findTraineeTrainers(new FindUsersDto(username))));
-    }
-
-    @GetMapping("/{username}/trainers/available")
-    @Operation(
-            summary = "Get active trainers not assigned to the trainee",
-            responses = {
-                    @ApiResponse(responseCode = "200", description = "Trainers list"),
-                    @ApiResponse(responseCode = "404", description = "Trainee not found")
-            }
-    )
-    @Authorize
-    public ResponseEntity<List<TrainerSummaryResponse>> availableTrainers(@PathVariable("username") final String username) {
-        return ResponseEntity.ok(this.trainerService.findTraineeTrainers(new FindUsersDto(username)).notTrained().stream()
-                .map(TrainerSummaryResponse::of)
-                .toList());
+        return ResponseEntity.ok(this.profile(this.traineeService.update(request.toDto())));
     }
 
     @PutMapping("/trainers")
+    @Authorize(roles = User.Role.TRAINEE)
     @Operation(
             summary = "Update trainee's trainer list",
             description = "Validates the trainee and trainers and returns the resolved trainers list",
@@ -190,7 +177,6 @@ public class TraineeController {
                     @ApiResponse(responseCode = "404", description = "Trainee or trainer not found")
             }
     )
-    @Authorize(roles = User.Role.TRAINEE)
     public ResponseEntity<List<TrainerSummaryResponse>> updateTrainers(
             @Valid @RequestBody final UpdateTraineeTrainersRequest request
     ) {
@@ -203,24 +189,49 @@ public class TraineeController {
                 .toList());
     }
 
-    @GetMapping("/{username}/trainings")
-    @Operation(summary = "Get trainee trainings list")
-    @Authorize
-    public ResponseEntity<List<TrainingResponse>> trainings(
-            @PathVariable("username") final String username,
-            @RequestParam(value = "periodFrom", required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) final LocalDate periodFrom,
-            @RequestParam(value = "periodTo", required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) final LocalDate periodTo,
-            @RequestParam(value = "trainerName", required = false) final String trainerName,
-            @RequestParam(value = "trainingType", required = false) final Specialization trainingType
-    ) {
-        if (periodFrom != null && periodTo != null && periodFrom.isAfter(periodTo)) {
-            throw new ValidationException("periodFrom", "must not be after periodTo");
-        }
-        return ResponseEntity.ok(this.trainingService.findByTrainee(
-                new FindUserTrainingsDto(username, periodFrom, periodTo, trainerName, trainingType)
-        ).stream().map(TrainingResponse::ofTrainee).toList());
+    @PatchMapping("/active")
+    @Authorize(roles = User.Role.TRAINEE)
+    @Operation(
+            summary = "Activate/De-activate trainee",
+            description = "Not idempotent: repeating the same status returns 409",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Status changed"),
+                    @ApiResponse(responseCode = "404", description = "Trainee not found"),
+                    @ApiResponse(responseCode = "409", description = "Status is already set")
+            }
+    )
+    public ResponseEntity<Void> changeActivity(@Valid @RequestBody final ChangeActivityRequest request) {
+        this.traineeService.changeStatus(request.toDto());
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{username}")
+    @Authorize(roles = User.Role.TRAINEE)
+    @Operation(
+            summary = "Delete trainee profile by username",
+            description = "Hard delete with cascade deletion of the trainee's trainings",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Trainee deleted"),
+                    @ApiResponse(responseCode = "404", description = "Trainee not found")
+            }
+    )
+    public ResponseEntity<Void> delete(@PathVariable("username") final String username) {
+        this.traineeService.deleteByUsername(new FindUsersDto(username));
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/id/{id}")
+    @Authorize(roles = User.Role.TRAINEE)
+    @Operation(
+            summary = "Delete trainee by id",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Trainee deleted"),
+                    @ApiResponse(responseCode = "404", description = "Trainee not found")
+            }
+    )
+    public ResponseEntity<Void> deleteById(@PathVariable("id") final Long id) {
+        this.traineeService.delete(new DeleteDto(id));
+        return ResponseEntity.ok().build();
     }
 
     private TraineeProfileResponse profile(final TraineeResult trainee) {

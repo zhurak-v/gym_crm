@@ -6,6 +6,7 @@ import com.zhurakv.gym_crm.controllers.user.dtos.BecomeTrainerRequest;
 import com.zhurakv.gym_crm.controllers.user.dtos.ChangeUserStatusRequest;
 import com.zhurakv.gym_crm.controllers.user.dtos.UpdateUserRequest;
 import com.zhurakv.gym_crm.controllers.user.dtos.UserProfileResponse;
+import com.zhurakv.gym_crm.models.dtos.DeleteDto;
 import com.zhurakv.gym_crm.models.dtos.trainee.AttachTraineeDto;
 import com.zhurakv.gym_crm.models.dtos.trainer.AttachTrainerDto;
 import com.zhurakv.gym_crm.models.dtos.user.ChangeStatusDto;
@@ -25,7 +26,10 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -36,7 +40,7 @@ import java.util.Set;
 
 @RestController
 @RequestMapping("/users")
-@Tag(name = "Users", description = "Account data, status and profiles of the current user")
+@Tag(name = "Users", description = "Account lookup, updates, status and role profiles")
 public class UserController {
 
     private final UserService userService;
@@ -52,6 +56,78 @@ public class UserController {
         this.userService = userService;
         this.traineeService = traineeService;
         this.trainerService = trainerService;
+    }
+
+    @GetMapping("/me")
+    @Authorize(statuses = {User.UserStatus.ACTIVE, User.UserStatus.SUSPENDED, User.UserStatus.BANNED})
+    @Operation(
+            summary = "Get current user",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "User profile returned"),
+                    @ApiResponse(responseCode = "401", description = "Missing or invalid access token"),
+                    @ApiResponse(responseCode = "404", description = "User not found")
+            }
+    )
+    public ResponseEntity<UserProfileResponse> me(
+            @Parameter(hidden = true) @CurrentUser final UserResult user
+    ) {
+        return ResponseEntity.ok(UserProfileResponse.of(this.requireUser(user.username())));
+    }
+
+    @GetMapping("/{username}")
+    @Authorize
+    @Operation(
+            summary = "Find user by username",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "User found"),
+                    @ApiResponse(responseCode = "401", description = "Missing or invalid access token"),
+                    @ApiResponse(responseCode = "404", description = "User not found")
+            }
+    )
+    public ResponseEntity<UserProfileResponse> get(@PathVariable("username") final String username) {
+        return ResponseEntity.ok(UserProfileResponse.of(this.requireUser(username)));
+    }
+
+    @PostMapping("/me/trainee-profile")
+    @Authorize(roles = User.Role.TRAINER)
+    @Operation(
+            summary = "Become a trainee",
+            description = "Attaches a trainee profile to the current trainer's user.",
+            responses = {
+                    @ApiResponse(responseCode = "201", description = "Trainee profile created"),
+                    @ApiResponse(responseCode = "403", description = "Not a trainer or not active"),
+                    @ApiResponse(responseCode = "409", description = "Trainee profile already exists")
+            }
+    )
+    public ResponseEntity<UserProfileResponse> becomeTrainee(
+            @Parameter(hidden = true) @CurrentUser final UserResult user
+    ) {
+        this.traineeService.attachToUser(new AttachTraineeDto(user.entityResult().id()));
+        return this.created(user);
+    }
+
+    @PostMapping("/me/trainer-profile")
+    @Authorize(roles = User.Role.TRAINEE)
+    @Operation(
+            summary = "Become a trainer",
+            description = "Attaches a trainer profile to the current trainee's user.",
+            responses = {
+                    @ApiResponse(responseCode = "201", description = "Trainer profile created"),
+                    @ApiResponse(responseCode = "400", description = "Validation error"),
+                    @ApiResponse(responseCode = "403", description = "Not a trainee or not active"),
+                    @ApiResponse(responseCode = "409", description = "Trainer profile already exists")
+            }
+    )
+    public ResponseEntity<UserProfileResponse> becomeTrainer(
+            @Parameter(hidden = true) @CurrentUser final UserResult user,
+            @Valid @RequestBody final BecomeTrainerRequest request
+    ) {
+        this.trainerService.attachToUser(new AttachTrainerDto(
+                user.entityResult().id(),
+                Set.of(request.specialization()),
+                request.audiences() == null ? Set.of() : request.audiences()
+        ));
+        return this.created(user);
     }
 
     @PutMapping("/me")
@@ -98,59 +174,43 @@ public class UserController {
             throw new ForbiddenException("Not allowed to set this status");
         }
 
-        final UserResult target = this.userService.findByUsername(new FindUsersDto(request.username()))
-                .orElseThrow(() -> new NotFoundException("User " + request.username() + " not found"));
+        final UserResult target = this.requireUser(request.username());
         return ResponseEntity.ok(UserProfileResponse.of(this.userService.changeStatus(
                 new ChangeStatusDto(target.entityResult().id(), request.status())
         )));
     }
 
-    @PostMapping("/me/trainee-profile")
-    @Authorize(roles = User.Role.TRAINER)
+    @DeleteMapping("/{id}")
+    @Authorize(statuses = {User.UserStatus.ACTIVE, User.UserStatus.SUSPENDED})
     @Operation(
-            summary = "Become a trainee",
-            description = "Attaches a trainee profile to the current trainer's user.",
+            summary = "Delete user by id",
+            description = "A user can delete own account; deleting other users requires the ADMIN role.",
             responses = {
-                    @ApiResponse(responseCode = "201", description = "Trainee profile created"),
-                    @ApiResponse(responseCode = "403", description = "Not a trainer or not active"),
-                    @ApiResponse(responseCode = "409", description = "Trainee profile already exists")
+                    @ApiResponse(responseCode = "200", description = "User deleted"),
+                    @ApiResponse(responseCode = "403", description = "Not allowed"),
+                    @ApiResponse(responseCode = "404", description = "User not found")
             }
     )
-    public ResponseEntity<UserProfileResponse> becomeTrainee(
-            @Parameter(hidden = true) @CurrentUser final UserResult user
+    public ResponseEntity<Void> delete(
+            @Parameter(hidden = true) @CurrentUser final UserResult user,
+            @PathVariable("id") final Long id
     ) {
-        this.traineeService.attachToUser(new AttachTraineeDto(user.entityResult().id()));
-        return this.created(user);
+        final boolean admin = user.roles().contains(User.Role.ADMIN);
+        if (!admin && !user.entityResult().id().equals(id)) {
+            throw new ForbiddenException("Not allowed to delete another user");
+        }
+        this.userService.delete(new DeleteDto(id));
+        return ResponseEntity.ok().build();
     }
 
-    @PostMapping("/me/trainer-profile")
-    @Authorize(roles = User.Role.TRAINEE)
-    @Operation(
-            summary = "Become a trainer",
-            description = "Attaches a trainer profile to the current trainee's user.",
-            responses = {
-                    @ApiResponse(responseCode = "201", description = "Trainer profile created"),
-                    @ApiResponse(responseCode = "400", description = "Validation error"),
-                    @ApiResponse(responseCode = "403", description = "Not a trainee or not active"),
-                    @ApiResponse(responseCode = "409", description = "Trainer profile already exists")
-            }
-    )
-    public ResponseEntity<UserProfileResponse> becomeTrainer(
-            @Parameter(hidden = true) @CurrentUser final UserResult user,
-            @Valid @RequestBody final BecomeTrainerRequest request
-    ) {
-        this.trainerService.attachToUser(new AttachTrainerDto(
-                user.entityResult().id(),
-                Set.of(request.specialization()),
-                request.audiences() == null ? Set.of() : request.audiences()
-        ));
-        return this.created(user);
+    private UserResult requireUser(final String username) {
+        return this.userService.findByUsername(new FindUsersDto(username))
+                .orElseThrow(() -> new NotFoundException("User " + username + " not found"));
     }
 
     private ResponseEntity<UserProfileResponse> created(final UserResult user) {
-        final UserResult updated = this.userService.findByUsername(new FindUsersDto(user.username()))
-                .orElseThrow(() -> new NotFoundException("User " + user.username() + " not found"));
-        return ResponseEntity.status(HttpStatus.CREATED).body(UserProfileResponse.of(updated));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(UserProfileResponse.of(this.requireUser(user.username())));
     }
 
 }

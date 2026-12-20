@@ -145,6 +145,28 @@ class DefaultTrainingServiceTest {
     }
 
     @Test
+    void findByIdReturnsMappedTrainingWhenExists() {
+        // Arrange
+        final Training training = this.training(5L, "Yoga");
+        when(this.trainingReader.find(5L)).thenReturn(Optional.of(training));
+
+        // Act
+        final TrainingResult result = this.service.findById(5L);
+
+        // Assert
+        assertEquals(TrainingResult.of(training), result);
+    }
+
+    @Test
+    void findByIdThrowsNotFoundWhenMissing() {
+        // Arrange
+        when(this.trainingReader.find(5L)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThrows(NotFoundException.class, () -> this.service.findById(5L));
+    }
+
+    @Test
     void createSavesTrainingWithGeneratedIdAndResolvedParticipants() {
         // Arrange
         when(this.trainerReader.find(1L)).thenReturn(Optional.of(this.trainer));

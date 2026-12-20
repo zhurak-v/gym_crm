@@ -1,4 +1,4 @@
-package com.zhurakv.gym_crm.controllers.trainee.dtos;
+package com.zhurakv.gym_crm.controllers.common.dtos;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.zhurakv.gym_crm.models.dtos.user.ChangeActivityDto;
