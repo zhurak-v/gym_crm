@@ -1,8 +1,8 @@
 package com.zhurakv.gym_crm.controllers.trainee.dtos;
 
-import com.zhurakv.gym_crm.controllers.common.TrainerSummaryResponse;
-import com.zhurakv.gym_crm.controllers.training.dtos.TrainingResponse;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.zhurakv.gym_crm.controllers.common.dtos.TrainerSummaryResponse;
+import com.zhurakv.gym_crm.controllers.training.dtos.TrainingResponse;
 import com.zhurakv.gym_crm.models.dtos.trainer.TraineeTrainersResult;
 
 import java.util.List;
@@ -23,7 +23,7 @@ public record TrainerTrainedResponse(
                         .map(item -> new Trained(
                                 TrainerSummaryResponse.of(item.trainer()),
                                 item.trainings().stream()
-                                        .map(training -> TrainingResponse.ofTrainee(training))
+                                        .map(TrainingResponse::ofTrainee)
                                         .toList()
                         ))
                         .toList(),
