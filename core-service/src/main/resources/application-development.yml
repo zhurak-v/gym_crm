@@ -1,0 +1,5 @@
+# Shared development environment. All connection values come from environment variables.
+
+logging:
+  level:
+    com.zhurakv.gym_crm: DEBUG

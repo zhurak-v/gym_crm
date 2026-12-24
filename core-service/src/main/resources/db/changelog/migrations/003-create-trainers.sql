@@ -34,21 +34,3 @@ CREATE TABLE trainer_specializations (
 
 CREATE INDEX idx_trainer_specializations_specialization
     ON trainer_specializations (specialization);
-
-CREATE TABLE trainer_audiences (
-    trainer_id BIGINT NOT NULL,
-    audience TEXT NOT NULL,
-
-    CONSTRAINT pk_trainer_audiences
-        PRIMARY KEY (trainer_id, audience),
-
-    CONSTRAINT fk_trainer_audiences_trainer
-        FOREIGN KEY (trainer_id)
-        REFERENCES trainers (id),
-
-    CONSTRAINT chk_audience
-        CHECK (audience IN ('WOMEN', 'MEN', 'CHILDREN'))
-);
-
-CREATE INDEX idx_trainer_audiences_audience
-    ON trainer_audiences (audience);

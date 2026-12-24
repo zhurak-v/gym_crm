@@ -1,14 +1,10 @@
 package com.zhurakv.gym_crm.controllers.common;
 
-import com.zhurakv.gym_crm.controllers.auth.dtos.AccessTokenResponse;
-import com.zhurakv.gym_crm.controllers.auth.dtos.RegistrationResponse;
+import com.zhurakv.gym_crm.controllers.dto.AccessTokenResponse;
+import com.zhurakv.gym_crm.controllers.dto.RegistrationResponse;
 import com.zhurakv.gym_crm.controllers.security.RefreshTokenCookie;
 import com.zhurakv.gym_crm.models.dtos.auth.AuthResult;
-import com.zhurakv.gym_crm.models.dtos.auth.CredentialsResult;
-import com.zhurakv.gym_crm.models.dtos.auth.LoginDto;
-import com.zhurakv.gym_crm.models.dtos.auth.RegisterTraineeDto;
-import com.zhurakv.gym_crm.models.dtos.auth.RegisterTrainerDto;
-import com.zhurakv.gym_crm.services.auth.AuthService;
+import com.zhurakv.gym_crm.models.dtos.auth.RegistrationResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -16,17 +12,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
 /**
- * Builds authenticated HTTP responses with refresh-token cookies and handles registration login flow.
+ * Builds HTTP responses with refresh-token cookies for authentication results.
  */
 @Component
 public class AuthSessionHelper {
 
-    private final AuthService authService;
     private final RefreshTokenCookie refreshCookie;
 
     @Autowired
-    public AuthSessionHelper(final AuthService authService, final RefreshTokenCookie refreshCookie) {
-        this.authService = authService;
+    public AuthSessionHelper(final RefreshTokenCookie refreshCookie) {
         this.refreshCookie = refreshCookie;
     }
 
@@ -42,24 +36,13 @@ public class AuthSessionHelper {
                 .build();
     }
 
-    public ResponseEntity<RegistrationResponse> registerTrainee(final RegisterTraineeDto dto) {
-        return this.registerAndLogin(this.authService.register(dto));
-    }
-
-    public ResponseEntity<RegistrationResponse> registerTrainer(final RegisterTrainerDto dto) {
-        return this.registerAndLogin(this.authService.register(dto));
-    }
-
-    private ResponseEntity<RegistrationResponse> registerAndLogin(final CredentialsResult credentials) {
-        final AuthResult tokens = this.authService.login(
-                new LoginDto(credentials.username(), credentials.password())
-        );
+    public ResponseEntity<RegistrationResponse> registrationResponse(final RegistrationResult result) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .header(HttpHeaders.SET_COOKIE, this.refreshCookie.issue(tokens.refreshToken()))
+                .header(HttpHeaders.SET_COOKIE, this.refreshCookie.issue(result.tokens().refreshToken()))
                 .body(new RegistrationResponse(
-                        credentials.username(),
-                        credentials.password(),
-                        tokens.accessToken()
+                        result.credentials().username(),
+                        result.credentials().password(),
+                        result.tokens().accessToken()
                 ));
     }
 

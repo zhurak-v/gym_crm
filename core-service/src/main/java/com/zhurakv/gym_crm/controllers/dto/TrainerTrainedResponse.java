@@ -1,0 +1,32 @@
+package com.zhurakv.gym_crm.controllers.dto;
+
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.zhurakv.gym_crm.models.dtos.trainer.TraineeTrainersResult;
+
+public record TrainerTrainedResponse(
+        @JsonProperty("trained") List<Trained> trained,
+        @JsonProperty("notTrained") List<TrainerSummaryResponse> notTrained
+) {
+
+    public record Trained(
+            @JsonProperty("trainer") TrainerSummaryResponse trainer,
+            @JsonProperty("trainings") List<TrainingResponse> trainings
+    ) {}
+
+    public static TrainerTrainedResponse of(final TraineeTrainersResult result) {
+        return new TrainerTrainedResponse(
+                result.trained().stream()
+                        .map(item -> new Trained(
+                                TrainerSummaryResponse.of(item.trainer()),
+                                item.trainings().stream()
+                                        .map(TrainingResponse::ofTrainee)
+                                        .toList()
+                        ))
+                        .toList(),
+                result.notTrained().stream().map(TrainerSummaryResponse::of).toList()
+        );
+    }
+
+}

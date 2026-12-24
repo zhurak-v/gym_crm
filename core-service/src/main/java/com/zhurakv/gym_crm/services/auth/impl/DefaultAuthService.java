@@ -83,8 +83,7 @@ public class DefaultAuthService implements AuthService {
         final GeneratedPassword password = this.credentialsService.generate();
         final TrainerResult trainer = this.trainerService.create(new CreateTrainerDto(
                 this.userDto(dto.register(), password, User.Role.TRAINER),
-                dto.specializations(),
-                dto.audiences()
+                dto.specializations()
         ));
         return this.notifyCredentials(trainer.userResult(), password);
     }

@@ -1,15 +1,15 @@
 package com.zhurakv.gym_crm.controllers;
 
+import com.zhurakv.gym_crm.facades.AuthFacade;
+import com.zhurakv.gym_crm.facades.UserFacade;
+import com.zhurakv.gym_crm.facades.TraineeFacade;
+import com.zhurakv.gym_crm.facades.TrainerFacade;
+import com.zhurakv.gym_crm.facades.TrainingFacade;
 import com.zhurakv.gym_crm.configurations.jackson.JacksonConfiguration;
-import com.zhurakv.gym_crm.controllers.auth.AuthController;
 import com.zhurakv.gym_crm.controllers.common.AuthSessionHelper;
-import com.zhurakv.gym_crm.controllers.common.dtos.TrainingTypeResponse;
+import com.zhurakv.gym_crm.controllers.dto.TrainingTypeResponse;
 import com.zhurakv.gym_crm.controllers.error.GlobalExceptionHandler;
 import com.zhurakv.gym_crm.controllers.security.RefreshTokenCookie;
-import com.zhurakv.gym_crm.controllers.trainee.TraineeController;
-import com.zhurakv.gym_crm.controllers.trainer.TrainerController;
-import com.zhurakv.gym_crm.controllers.training.TrainingController;
-import com.zhurakv.gym_crm.controllers.user.UserController;
 import com.zhurakv.gym_crm.models.dtos.DeleteDto;
 import com.zhurakv.gym_crm.models.dtos.EntityResult;
 import com.zhurakv.gym_crm.models.dtos.trainee.TraineeResult;
@@ -23,7 +23,6 @@ import com.zhurakv.gym_crm.models.dtos.training.TrainingResult;
 import com.zhurakv.gym_crm.models.dtos.training.UpdateTrainingDto;
 import com.zhurakv.gym_crm.models.dtos.user.FindUsersDto;
 import com.zhurakv.gym_crm.models.dtos.user.UserResult;
-import com.zhurakv.gym_crm.models.entities.trainer.Audience;
 import com.zhurakv.gym_crm.models.entities.trainer.Specialization;
 import com.zhurakv.gym_crm.models.entities.user.User;
 import com.zhurakv.gym_crm.models.record.RecordState;
@@ -79,13 +78,20 @@ class ControllerMvcRoutingTest {
 
     @BeforeEach
     void setUp() {
-        final AuthSessionHelper helper = new AuthSessionHelper(this.authService, new RefreshTokenCookie("P7D", false));
+        final AuthSessionHelper helper = new AuthSessionHelper(new RefreshTokenCookie("P7D", false));
+        final AuthFacade authFacade = new AuthFacade(this.authService);
+        final UserFacade userFacade = new UserFacade(this.userService, this.traineeService, this.trainerService);
+        final TraineeFacade traineeFacade =
+                new TraineeFacade(this.traineeService, this.trainerService, this.trainingService);
+        final TrainerFacade trainerFacade =
+                new TrainerFacade(this.trainerService, this.traineeService, this.trainingService);
+        final TrainingFacade trainingFacade = new TrainingFacade(this.trainingService);
         this.mockMvc = MockMvcBuilders.standaloneSetup(
-                        new AuthController(this.authService, helper),
-                        new UserController(this.userService, this.traineeService, this.trainerService),
-                        new TraineeController(helper, this.traineeService, this.trainerService, this.trainingService),
-                        new TrainerController(helper, this.traineeService, this.trainerService, this.trainingService),
-                        new TrainingController(this.trainingService)
+                        new AuthController(authFacade, helper),
+                        new UserController(userFacade),
+                        new TraineeController(helper, authFacade, traineeFacade),
+                        new TrainerController(helper, authFacade, trainerFacade),
+                        new TrainingController(trainingFacade)
                 )
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setMessageConverters(new JacksonJsonHttpMessageConverter(this.jsonMapper))
@@ -94,7 +100,7 @@ class ControllerMvcRoutingTest {
 
     @Test
     void trainingTypesEndpointMovedUnderTrainingsAndLegacyRouteIsGone() throws Exception {
-        final MvcResult typesResult = this.mockMvc.perform(get("/trainings/types"))
+        final MvcResult typesResult = this.mockMvc.perform(get("/v1/trainings/types"))
                 .andExpect(status().isOk())
                 .andReturn();
         final JsonNode types = this.jsonMapper.readTree(typesResult.getResponse().getContentAsString());
@@ -120,17 +126,17 @@ class ControllerMvcRoutingTest {
                 60L
         ))).thenReturn(result);
 
-        final MvcResult searchResult = this.mockMvc.perform(get("/trainings").param("trainerId", "1"))
+        final MvcResult searchResult = this.mockMvc.perform(get("/v1/trainings").param("trainerId", "1"))
                 .andExpect(status().isOk())
                 .andReturn();
         assertEquals(5, this.jsonMapper.readTree(searchResult.getResponse().getContentAsString()).get(0).get("id").asInt());
 
-        final MvcResult getResult = this.mockMvc.perform(get("/trainings/5"))
+        final MvcResult getResult = this.mockMvc.perform(get("/v1/trainings/5"))
                 .andExpect(status().isOk())
                 .andReturn();
         assertEquals("Morning Yoga", this.jsonMapper.readTree(getResult.getResponse().getContentAsString()).get("name").asString());
 
-        final MvcResult createResult = this.mockMvc.perform(post("/trainings")
+        final MvcResult createResult = this.mockMvc.perform(post("/v1/trainings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -145,14 +151,14 @@ class ControllerMvcRoutingTest {
                 .andReturn();
         assertEquals(5, this.jsonMapper.readTree(createResult.getResponse().getContentAsString()).get("id").asInt());
 
-        final MvcResult updateResult = this.mockMvc.perform(put("/trainings/5")
+        final MvcResult updateResult = this.mockMvc.perform(put("/v1/trainings/5")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Evening Yoga\"}"))
                 .andExpect(status().isOk())
                 .andReturn();
         assertEquals("Evening Yoga", this.jsonMapper.readTree(updateResult.getResponse().getContentAsString()).get("name").asString());
 
-        this.mockMvc.perform(delete("/trainings/5"))
+        this.mockMvc.perform(delete("/v1/trainings/5"))
                 .andExpect(status().isOk());
         verify(this.trainingService).delete(new DeleteDto(5L));
     }
@@ -163,48 +169,47 @@ class ControllerMvcRoutingTest {
         final Instant start = Instant.parse("2026-12-20T10:00:00Z");
         final Instant end = Instant.parse("2026-12-20T11:00:00Z");
 
-        when(this.trainerService.findBySpecializationsAndAudiences(
-                new FindTrainersDto(Set.of(Specialization.YOGA), Set.of())
+        when(this.trainerService.findBySpecializations(
+                new FindTrainersDto(Set.of(Specialization.YOGA))
         )).thenReturn(List.of(trainer));
         when(this.trainerService.findFreeTrainers(
-                new FindFreeTrainersDto(Specialization.YOGA, Audience.WOMEN, start, end)
+                new FindFreeTrainersDto(Specialization.YOGA, start, end)
         )).thenReturn(List.of(trainer));
         when(this.trainerService.findByUsername(new FindUsersDto("Jane.Doe"))).thenReturn(trainer);
         when(this.traineeService.findByTrainerUsername(new FindUsersDto("Jane.Doe"))).thenReturn(List.of());
         when(this.trainerService.update(
-                new UpdateTrainerDto(1L, Set.of(Specialization.BOXING), Set.of(Audience.MEN))
+                new UpdateTrainerDto(1L, Set.of(Specialization.BOXING))
         )).thenReturn(trainer);
 
-        final MvcResult searchResult = this.mockMvc.perform(get("/trainers").param("specializations", "YOGA"))
+        final MvcResult searchResult = this.mockMvc.perform(get("/v1/trainers").param("specializations", "YOGA"))
                 .andExpect(status().isOk())
                 .andReturn();
         assertEquals("Jane.Doe", this.jsonMapper.readTree(searchResult.getResponse().getContentAsString()).get(0).get("username").asString());
 
-        final MvcResult freeResult = this.mockMvc.perform(get("/trainers/free")
+        final MvcResult freeResult = this.mockMvc.perform(get("/v1/trainers/free")
                         .param("type", "YOGA")
-                        .param("audience", "WOMEN")
                         .param("startedAt", start.toString())
                         .param("finishedAt", end.toString()))
                 .andExpect(status().isOk())
                 .andReturn();
         assertEquals(1, this.jsonMapper.readTree(freeResult.getResponse().getContentAsString()).get(0).get("id").asInt());
 
-        final MvcResult getResult = this.mockMvc.perform(get("/trainers/Jane.Doe"))
+        final MvcResult getResult = this.mockMvc.perform(get("/v1/trainers/Jane.Doe"))
                 .andExpect(status().isOk())
                 .andReturn();
         assertEquals(1, this.jsonMapper.readTree(getResult.getResponse().getContentAsString()).get("id").asInt());
 
-        this.mockMvc.perform(get("/trainers/Jane.Doe/trainees"))
+        this.mockMvc.perform(get("/v1/trainers/Jane.Doe/trainees"))
                 .andExpect(status().isOk());
 
-        final MvcResult updateResult = this.mockMvc.perform(put("/trainers/1")
+        final MvcResult updateResult = this.mockMvc.perform(put("/v1/trainers/1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"specializations\":[\"BOXING\"],\"audiences\":[\"MEN\"]}"))
+                        .content("{\"specializations\":[\"BOXING\"]}"))
                 .andExpect(status().isOk())
                 .andReturn();
         assertEquals(1, this.jsonMapper.readTree(updateResult.getResponse().getContentAsString()).get("id").asInt());
 
-        this.mockMvc.perform(delete("/trainers/1"))
+        this.mockMvc.perform(delete("/v1/trainers/1"))
                 .andExpect(status().isOk());
         verify(this.trainerService).delete(new DeleteDto(1L));
     }
@@ -217,12 +222,12 @@ class ControllerMvcRoutingTest {
         );
         when(this.userService.findByUsername(new FindUsersDto("John.Smith"))).thenReturn(Optional.of(user));
 
-        final MvcResult userResult = this.mockMvc.perform(get("/users/John.Smith"))
+        final MvcResult userResult = this.mockMvc.perform(get("/v1/users/John.Smith"))
                 .andExpect(status().isOk())
                 .andReturn();
         assertEquals(7, this.jsonMapper.readTree(userResult.getResponse().getContentAsString()).get("id").asInt());
 
-        this.mockMvc.perform(delete("/trainees/id/10"))
+        this.mockMvc.perform(delete("/v1/trainees/id/10"))
                 .andExpect(status().isOk());
         verify(this.traineeService).delete(new DeleteDto(10L));
     }
@@ -234,8 +239,7 @@ class ControllerMvcRoutingTest {
                         new EntityResult(id, Instant.now(), null, RecordState.ACTIVE),
                         "Jane", "Doe", username, User.UserStatus.ACTIVE, Set.of(User.Role.TRAINER), null, null
                 ),
-                Set.of(Specialization.YOGA),
-                Set.of(Audience.WOMEN)
+                Set.of(Specialization.YOGA)
         );
     }
 

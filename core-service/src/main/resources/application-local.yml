@@ -1,0 +1,22 @@
+# Local development. Works out of the box except for credentials:
+#   1) start PostgreSQL (see readme.md, "Local database")
+#   2) export POSTGRES_USER and POSTGRES_PASSWORD (matching the database)
+#   3) mvn spring-boot:run
+# Host, port and database name have defaults. JWT_SECRET falls back to a development-only value.
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:core_db}
+  jpa:
+    show-sql: true
+    properties:
+      hibernate.format_sql: true
+
+app:
+  auth:
+    token:
+      secret: ${JWT_SECRET:local-development-only-jwt-secret-do-not-use-in-production}
+
+logging:
+  level:
+    com.zhurakv.gym_crm: DEBUG

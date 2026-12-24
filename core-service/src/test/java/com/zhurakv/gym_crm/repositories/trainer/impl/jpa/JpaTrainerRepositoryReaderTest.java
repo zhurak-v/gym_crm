@@ -1,6 +1,5 @@
 package com.zhurakv.gym_crm.repositories.trainer.impl.jpa;
 
-import com.zhurakv.gym_crm.models.entities.trainer.Audience;
 import com.zhurakv.gym_crm.models.entities.trainer.Specialization;
 import com.zhurakv.gym_crm.models.entities.trainer.Trainer;
 import com.zhurakv.gym_crm.models.entities.training.Training;
@@ -77,54 +76,35 @@ class JpaTrainerRepositoryReaderTest extends JpaRepositoryReaderContract<Trainer
     }
 
     @Test
-    void findBySpecializationsAndAudiencesJoinsBothCollectionsWhenProvided() {
+    void findBySpecializationsJoinsSpecializationsWhenProvided() {
         // Arrange
         final Trainer entity = trainer(1L);
         final QueryStub<Trainer, Trainer> stub = this.stubEntityQuery(List.of(entity));
         final JpaTrainerRepositoryReader trainerReader = (JpaTrainerRepositoryReader) this.reader();
 
         // Act
-        final List<Trainer> trainers = trainerReader.findBySpecializationsAndAudiences(
-                Set.of(Specialization.YOGA), Set.of(Audience.WOMEN));
+        final List<Trainer> trainers = trainerReader.findBySpecializations(Set.of(Specialization.YOGA));
 
         // Assert
         assertEquals(List.of(entity), trainers);
         verify(stub.root()).join("specializations");
-        verify(stub.root()).join("audiences");
         verify(stub.query()).distinct(true);
     }
 
     @Test
-    void findBySpecializationsAndAudiencesSkipsJoinsWhenCriteriaAreEmpty() {
+    void findBySpecializationsSkipsJoinWhenCriteriaAreEmpty() {
         // Arrange
         final Trainer entity = trainer(1L);
         final QueryStub<Trainer, Trainer> stub = this.stubEntityQuery(List.of(entity));
         final JpaTrainerRepositoryReader trainerReader = (JpaTrainerRepositoryReader) this.reader();
 
         // Act
-        final List<Trainer> trainers = trainerReader.findBySpecializationsAndAudiences(Set.of(), Set.of());
+        final List<Trainer> trainers = trainerReader.findBySpecializations(Set.of());
 
         // Assert
         assertEquals(List.of(entity), trainers);
         verify(stub.root(), never()).join("specializations");
-        verify(stub.root(), never()).join("audiences");
         verify(stub.query()).distinct(true);
-    }
-
-    @Test
-    void findBySpecializationsAndAudiencesJoinsOnlySpecializationsWhenAudiencesEmpty() {
-        // Arrange
-        final QueryStub<Trainer, Trainer> stub = this.stubEntityQuery(List.of());
-        final JpaTrainerRepositoryReader trainerReader = (JpaTrainerRepositoryReader) this.reader();
-
-        // Act
-        final List<Trainer> trainers = trainerReader.findBySpecializationsAndAudiences(
-                Set.of(Specialization.BOXING), Set.of());
-
-        // Assert
-        assertTrue(trainers.isEmpty());
-        verify(stub.root()).join("specializations");
-        verify(stub.root(), never()).join("audiences");
     }
 
     @Test
@@ -141,7 +121,7 @@ class JpaTrainerRepositoryReaderTest extends JpaRepositoryReaderContract<Trainer
 
         // Act
         final List<Trainer> trainers = trainerReader.findFreeTrainers(
-                Specialization.YOGA, Audience.WOMEN, SLOT_START, SLOT_END);
+                Specialization.YOGA, SLOT_START, SLOT_END);
 
         // Assert
         assertEquals(List.of(freeTrainer), trainers);
@@ -149,7 +129,6 @@ class JpaTrainerRepositoryReaderTest extends JpaRepositoryReaderContract<Trainer
         verify(this.criteriaBuilder()).lessThan(any(), eq(SLOT_END));
         verify(this.criteriaBuilder()).greaterThan(any(), eq(SLOT_START));
         verify(this.criteriaBuilder()).isMember(eq(Specialization.YOGA), any());
-        verify(this.criteriaBuilder()).isMember(eq(Audience.WOMEN), any());
         verify(this.criteriaBuilder()).exists(subquery);
     }
 
@@ -166,7 +145,7 @@ class JpaTrainerRepositoryReaderTest extends JpaRepositoryReaderContract<Trainer
 
         // Act
         final List<Trainer> trainers = trainerReader.findFreeTrainers(
-                Specialization.YOGA, Audience.WOMEN, SLOT_START, SLOT_END);
+                Specialization.YOGA, SLOT_START, SLOT_END);
 
         // Assert
         assertTrue(trainers.isEmpty());

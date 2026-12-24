@@ -12,12 +12,3 @@ INSERT INTO trainer_specializations (trainer_id, specialization) VALUES
     (3, 'BOXING'),
     (3, 'BODYBUILDING')
 ON CONFLICT (trainer_id, specialization) DO NOTHING;
-
-INSERT INTO trainer_audiences (trainer_id, audience) VALUES
-    (1, 'MEN'),
-    (1, 'WOMEN'),
-    (2, 'WOMEN'),
-    (2, 'CHILDREN'),
-    (3, 'MEN'),
-    (3, 'CHILDREN')
-ON CONFLICT (trainer_id, audience) DO NOTHING;

@@ -1,6 +1,5 @@
 package com.zhurakv.gym_crm.repositories.trainer;
 
-import com.zhurakv.gym_crm.models.entities.trainer.Audience;
 import com.zhurakv.gym_crm.models.entities.trainer.Specialization;
 import com.zhurakv.gym_crm.models.entities.trainer.Trainer;
 import com.zhurakv.gym_crm.repositories.RepositoryReader;
@@ -17,15 +16,11 @@ public interface TrainerRepositoryReader extends RepositoryReader<Long, Trainer>
     Optional<Trainer> findByUserId(@NotNull final Long userId);
 
     @NotNull
-    List<Trainer> findBySpecializationsAndAudiences(
-            @NotNull final Set<Specialization> specializations,
-            @NotNull final Set<Audience> audiences
-    );
+    List<Trainer> findBySpecializations(@NotNull final Set<Specialization> specializations);
 
     @NotNull
     List<Trainer> findFreeTrainers(
             @NotNull final Specialization type,
-            @NotNull final Audience audience,
             @NotNull final Instant startedAt,
             @NotNull final Instant finishedAt
     );

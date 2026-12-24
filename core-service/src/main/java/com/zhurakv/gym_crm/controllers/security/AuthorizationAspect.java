@@ -1,5 +1,7 @@
 package com.zhurakv.gym_crm.controllers.security;
 
+import java.util.Arrays;
+
 import com.zhurakv.gym_crm.models.dtos.user.UserResult;
 import com.zhurakv.gym_crm.models.entities.user.User;
 import com.zhurakv.gym_crm.models.exceptions.ForbiddenException;
@@ -11,8 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-
-import java.util.Arrays;
 
 @Aspect
 @Component

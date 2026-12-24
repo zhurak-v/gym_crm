@@ -6,7 +6,6 @@ import com.zhurakv.gym_crm.models.dtos.training.FindTrainingDto;
 import com.zhurakv.gym_crm.models.dtos.training.TrainingResult;
 import com.zhurakv.gym_crm.models.dtos.training.UpdateTrainingDto;
 import com.zhurakv.gym_crm.models.entities.trainee.Trainee;
-import com.zhurakv.gym_crm.models.entities.trainer.Audience;
 import com.zhurakv.gym_crm.models.entities.trainer.Specialization;
 import com.zhurakv.gym_crm.models.entities.trainer.Trainer;
 import com.zhurakv.gym_crm.models.entities.training.Training;
@@ -61,7 +60,7 @@ class DefaultTrainingServiceTest {
 
     private final Trainer trainer = new Trainer(
             1L, new User(1L, "Tom", "Trainer", "Tom.Trainer", "p", Set.of(User.Role.TRAINER), LocalDate.of(1990, 1, 1), "Address"),
-            Set.of(Specialization.YOGA), Set.of(Audience.WOMEN));
+            Set.of(Specialization.YOGA));
     private final Trainee trainee = new Trainee(
             2L, new User(2L, "Tim", "Trainee", "Tim.Trainee", "p", Set.of(User.Role.TRAINEE), LocalDate.of(1990, 1, 1), "Address"));
 

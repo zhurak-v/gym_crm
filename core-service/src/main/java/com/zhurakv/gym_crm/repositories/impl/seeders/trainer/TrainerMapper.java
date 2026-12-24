@@ -26,8 +26,7 @@ public final class TrainerMapper implements Mapper<TrainerSeed, Trainer> {
                 seed.updatedAt(),
                 seed.state(),
                 this.fetchUser(seed),
-                seed.specializations(),
-                seed.audiences()
+                seed.specializations()
         );
     }
 

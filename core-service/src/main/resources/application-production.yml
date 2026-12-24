@@ -1,0 +1,10 @@
+# Production: every value must be provided by the environment (no defaults).
+# Startup fails if POSTGRES_* or JWT_SECRET are missing.
+
+spring:
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    com.zhurakv.gym_crm: INFO

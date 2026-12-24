@@ -14,7 +14,6 @@ import java.util.Set;
         name = "trainers",
         indexes = {
                 @Index(name = "idx_trainers_user_id", columnList = "user_id"),
-                @Index(name = "idx_trainers_specializations_audiences", columnList = "specializations, audiences"),
         }
 )
 public class Trainer extends AbstractEntity<Long> {
@@ -32,40 +31,27 @@ public class Trainer extends AbstractEntity<Long> {
     @Enumerated(EnumType.STRING)
     private Set<Specialization> specializations;
 
-    @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(
-            name = "trainer_audiences",
-            joinColumns = @JoinColumn(name = "trainer_id")
-    )
-    @Column(name = "audience", nullable = false)
-    @Enumerated(EnumType.STRING)
-    private Set<Audience> audiences;
-
     public Trainer(
             final Long id,
             final Instant createdAt,
             final Instant updatedAt,
             final RecordState state,
             final User user,
-            final Set<Specialization> specializations,
-            final Set<Audience> audiences
+            final Set<Specialization> specializations
     ) {
         super(id, createdAt, updatedAt, state);
         this.user = user;
         this.specializations = specializations;
-        this.audiences = audiences;
     }
 
     public Trainer(
             final Long id,
             final User user,
-            final Set<Specialization> specializations,
-            final Set<Audience> audiences
+            final Set<Specialization> specializations
     ) {
         super(id);
         this.user = user;
         this.specializations = specializations;
-        this.audiences = audiences;
     }
 
     protected Trainer() {
@@ -87,15 +73,6 @@ public class Trainer extends AbstractEntity<Long> {
     public Set<Specialization> setSpecializations(final Set<Specialization> specializations) {
         this.specializations = specializations;
         return Collections.unmodifiableSet(this.specializations);
-    }
-
-    public Set<Audience> audiences() {
-        return Collections.unmodifiableSet(this.audiences);
-    }
-
-    public Set<Audience> setAudiences(final Set<Audience> audiences) {
-        this.audiences = audiences;
-        return Collections.unmodifiableSet(this.audiences);
     }
 
 }

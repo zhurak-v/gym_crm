@@ -5,8 +5,7 @@
     "updatedAt": "2023-06-11T10:00:00Z",
     "state": "ACTIVE",
     "userId": 3,
-    "specializations": ["BODYBUILDING"],
-    "audiences": ["MEN", "CHILDREN"]
+    "specializations": ["BODYBUILDING"]
   },
   {
     "id": 2,
@@ -14,7 +13,6 @@
     "updatedAt": "2024-08-03T09:45:00Z",
     "state": "ACTIVE",
     "userId": 6,
-    "specializations": ["BODYBUILDING", "BOXING"],
-    "audiences": ["MEN", "CHILDREN"]
+    "specializations": ["BODYBUILDING", "BOXING"]
   }
 ]

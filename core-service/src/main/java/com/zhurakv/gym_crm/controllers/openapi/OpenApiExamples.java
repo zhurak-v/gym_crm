@@ -1,11 +1,11 @@
 package com.zhurakv.gym_crm.controllers.openapi;
 
+import java.math.BigDecimal;
+import java.util.Map;
+
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
-
-import java.math.BigDecimal;
-import java.util.Map;
 
 final class OpenApiExamples {
 
@@ -48,7 +48,6 @@ final class OpenApiExamples {
             Map.entry("traineeName", "John.Smith"),
             Map.entry("trainingType", "YOGA"),
             Map.entry("type", "YOGA"),
-            Map.entry("audience", "WOMEN"),
             Map.entry("startedAt", "2026-12-20T10:00:00Z"),
             Map.entry("finishedAt", "2026-12-20T11:00:00Z")
     );

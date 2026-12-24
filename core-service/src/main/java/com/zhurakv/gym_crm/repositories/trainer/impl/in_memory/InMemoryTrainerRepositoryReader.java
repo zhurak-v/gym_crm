@@ -1,6 +1,5 @@
 package com.zhurakv.gym_crm.repositories.trainer.impl.in_memory;
 
-import com.zhurakv.gym_crm.models.entities.trainer.Audience;
 import com.zhurakv.gym_crm.models.entities.trainer.Specialization;
 import com.zhurakv.gym_crm.models.entities.trainer.Trainer;
 import com.zhurakv.gym_crm.models.entities.training.Training;
@@ -28,27 +27,21 @@ public final class InMemoryTrainerRepositoryReader
     }
 
     @Override
-    public List<Trainer> findBySpecializationsAndAudiences(
-            final Set<Specialization> specializations,
-            final Set<Audience> audiences
-    ) {
+    public List<Trainer> findBySpecializations(final Set<Specialization> specializations) {
         return this.storage().values().stream()
                 .filter(t -> t.specializations().containsAll(specializations))
-                .filter(t -> t.audiences().containsAll(audiences))
                 .toList();
     }
 
     @Override
     public List<Trainer> findFreeTrainers(
             final Specialization type,
-            final Audience audience,
             final Instant startedAt,
             final Instant finishedAt
     ) {
         final List<Trainer> matchingTrainers = this.storage().values()
                 .stream()
                 .filter(t -> t.specializations().contains(type))
-                .filter(t -> t.audiences().contains(audience))
                 .toList();
 
         final List<Trainer> busyTrainers = this.storage(Training.class).values()

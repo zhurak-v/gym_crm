@@ -1,23 +1,48 @@
+# Common settings for every profile.
+#
+# Profiles (select with SPRING_PROFILES_ACTIVE, default is "local"):
+#   local        - developer machine, local PostgreSQL, SQL and debug logging
+#   development  - shared development environment (docker compose by default)
+#   staging      - pre-production, production-like settings
+#   production   - production: every variable is required, no defaults
+#   test         - integration tests (mvn test -Pintegration)
+
 spring:
+  profiles:
+    default: local
   application:
     name: gym-crm
   main:
     lazy-initialization: false
   datasource:
-    url: jdbc:postgresql://${POSTGRES_HOST}:5432/${POSTGRES_DB}
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT:5432}/${POSTGRES_DB}
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
     hikari:
       maximum-pool-size: 10
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: validate
-    show-sql: true
-    properties:
-      hibernate.format_sql: true
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
+
+server:
+  port: 8080
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
 
 app:
   auth:

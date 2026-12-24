@@ -12,7 +12,6 @@ import com.zhurakv.gym_crm.models.dtos.trainer.CreateTrainerDto;
 import com.zhurakv.gym_crm.models.dtos.trainer.TrainerResult;
 import com.zhurakv.gym_crm.models.dtos.user.UserResult;
 import com.zhurakv.gym_crm.models.entities.trainee.Trainee;
-import com.zhurakv.gym_crm.models.entities.trainer.Audience;
 import com.zhurakv.gym_crm.models.entities.trainer.Specialization;
 import com.zhurakv.gym_crm.models.entities.trainer.Trainer;
 import com.zhurakv.gym_crm.models.entities.user.User;
@@ -104,8 +103,7 @@ class DefaultAuthServiceTest {
         // Arrange
         final User user = new User(2L, "Jane", "Doe", "Jane.Doe", "hashed-pass", Set.of(User.Role.TRAINER), LocalDate.of(1990, 1, 1), "Address");
         final Set<Specialization> specializations = Set.of(Specialization.YOGA);
-        final Set<Audience> audiences = Set.of(Audience.WOMEN);
-        final Trainer trainer = new Trainer(20L, user, specializations, audiences);
+        final Trainer trainer = new Trainer(20L, user, specializations);
         final TrainerResult trainerResult = TrainerResult.of(trainer);
         final SessionResult session = sessionResult(60L, user, Set.of(User.Role.TRAINER));
         when(this.credentialsService.generate()).thenReturn(new GeneratedPassword("raw-pass", "hashed-pass"));
@@ -115,8 +113,7 @@ class DefaultAuthServiceTest {
         final CredentialsResult result = this.service.register(
                 new RegisterTrainerDto(
                         new RegisterDto("Jane", "Doe", LocalDate.of(1990, 1, 1), "Address"),
-                        specializations,
-                        audiences
+                        specializations
                 ));
 
         // Assert
@@ -127,7 +124,6 @@ class DefaultAuthServiceTest {
         assertEquals("hashed-pass", createCaptor.getValue().createUserDto().password());
         assertEquals(Set.of(User.Role.TRAINER), createCaptor.getValue().createUserDto().roles());
         assertEquals(specializations, createCaptor.getValue().specializations());
-        assertEquals(audiences, createCaptor.getValue().audiences());
         verify(this.passwordNotifier).send(trainerResult.userResult(), "raw-pass");
         assertEquals(new CredentialsResult("Jane.Doe", "raw-pass"), result);
         verifyNoInteractions(this.sessionService, this.tokenService);

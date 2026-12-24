@@ -1,11 +1,13 @@
 package com.zhurakv.gym_crm.controllers.error;
 
+import java.util.List;
+
 import com.zhurakv.gym_crm.models.exceptions.ConflictException;
 import com.zhurakv.gym_crm.models.exceptions.ForbiddenException;
 import com.zhurakv.gym_crm.models.exceptions.NotFoundException;
 import com.zhurakv.gym_crm.models.exceptions.UnauthorizedException;
-import com.zhurakv.gym_crm.models.exceptions.ValidationException;
 import com.zhurakv.gym_crm.models.exceptions.ValidationException.FieldViolation;
+import com.zhurakv.gym_crm.models.exceptions.ValidationException;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,8 +25,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-
-import java.util.List;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
