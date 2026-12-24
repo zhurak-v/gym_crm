@@ -12,7 +12,7 @@ services:
     env_file:
       - ../env/.env.local
     environment:
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-development}
     depends_on:
       gym-core-db:
         condition: service_healthy

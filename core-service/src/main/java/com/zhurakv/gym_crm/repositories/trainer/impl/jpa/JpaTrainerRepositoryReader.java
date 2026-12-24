@@ -1,6 +1,5 @@
 package com.zhurakv.gym_crm.repositories.trainer.impl.jpa;
 
-import com.zhurakv.gym_crm.models.entities.trainer.Audience;
 import com.zhurakv.gym_crm.models.entities.trainer.Specialization;
 import com.zhurakv.gym_crm.models.entities.trainer.Trainer;
 import com.zhurakv.gym_crm.models.entities.training.Training;
@@ -27,7 +26,6 @@ public class JpaTrainerRepositoryReader
 
     private static final String USER_ATTRIBUTE = "user";
     private static final String SPECIALIZATIONS_ATTRIBUTE = "specializations";
-    private static final String AUDIENCES_ATTRIBUTE = "audiences";
     private static final String TRAINER_ATTRIBUTE = "trainer";
     private static final String STATE_ATTRIBUTE = "state";
     private static final String STARTED_AT_ATTRIBUTE = "startedAt";
@@ -55,10 +53,7 @@ public class JpaTrainerRepositoryReader
 
     @Override
     @Transactional(readOnly = true)
-    public List<Trainer> findBySpecializationsAndAudiences(
-            final Set<Specialization> specializations,
-            final Set<Audience> audiences
-    ) {
+    public List<Trainer> findBySpecializations(final Set<Specialization> specializations) {
         final CriteriaBuilder builder = this.entityManager().getCriteriaBuilder();
         final CriteriaQuery<Trainer> query = builder.createQuery(this.entityType());
         final Root<Trainer> root = query.from(this.entityType());
@@ -68,11 +63,6 @@ public class JpaTrainerRepositoryReader
         if (!specializations.isEmpty()) {
             final Join<Trainer, Specialization> join = root.join(SPECIALIZATIONS_ATTRIBUTE);
             predicates.add(join.in(specializations));
-        }
-
-        if (!audiences.isEmpty()) {
-            final Join<Trainer, Audience> join = root.join(AUDIENCES_ATTRIBUTE);
-            predicates.add(join.in(audiences));
         }
 
         query.select(root)
@@ -90,7 +80,6 @@ public class JpaTrainerRepositoryReader
     @Transactional(readOnly = true)
     public List<Trainer> findFreeTrainers(
             final Specialization type,
-            final Audience audience,
             final Instant startedAt,
             final Instant finishedAt
     ) {
@@ -112,7 +101,6 @@ public class JpaTrainerRepositoryReader
         query.select(root)
                 .where(
                         builder.isMember(type, root.<Set<Specialization>>get(SPECIALIZATIONS_ATTRIBUTE)),
-                        builder.isMember(audience, root.<Set<Audience>>get(AUDIENCES_ATTRIBUTE)),
                         builder.not(builder.exists(busy))
                 )
                 .orderBy(

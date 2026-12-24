@@ -1,0 +1,14 @@
+# Integration tests (run with: mvn test -Pintegration).
+# Needs a reachable PostgreSQL; defaults to localhost and the POSTGRES_* variables.
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:5432/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    show-sql: false
+
+app:
+  seed:
+    enabled: false

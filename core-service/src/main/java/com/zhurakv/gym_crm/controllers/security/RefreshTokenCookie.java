@@ -1,17 +1,17 @@
 package com.zhurakv.gym_crm.controllers.security;
 
+import java.time.Duration;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
 
-import java.time.Duration;
-
 @Component
 public class RefreshTokenCookie {
 
     public static final String NAME = "refreshToken";
-    private static final String PATH = "/auth";
+    private static final String PATH = "/v1/auth";
 
     private final Duration maxAge;
     private final boolean secure;

@@ -1,0 +1,5 @@
+# Staging: production-like. All values come from environment variables.
+
+logging:
+  level:
+    com.zhurakv.gym_crm: INFO

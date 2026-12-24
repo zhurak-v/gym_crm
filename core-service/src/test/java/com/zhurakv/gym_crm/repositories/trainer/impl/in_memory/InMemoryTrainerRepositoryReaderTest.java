@@ -1,6 +1,5 @@
 package com.zhurakv.gym_crm.repositories.trainer.impl.in_memory;
 
-import com.zhurakv.gym_crm.models.entities.trainer.Audience;
 import com.zhurakv.gym_crm.models.entities.trainer.Specialization;
 import com.zhurakv.gym_crm.models.entities.trainer.Trainer;
 import com.zhurakv.gym_crm.repositories.RepositoryReader;
@@ -26,15 +25,9 @@ class InMemoryTrainerRepositoryReaderTest extends InMemoryRepositoryReaderContra
     private final InMemoryTrainerRepositoryWriter writer = new InMemoryTrainerRepositoryWriter();
     private final InMemoryTrainingRepositoryWriter trainingWriter = new InMemoryTrainingRepositoryWriter();
 
-    private final Trainer yogaForWomen = trainer(
-            1L, Set.of(Specialization.YOGA), Set.of(Audience.WOMEN));
-    private final Trainer yogaAndPilatesForAll = trainer(
-            2L,
-            Set.of(Specialization.YOGA, Specialization.PILATES),
-            Set.of(Audience.MEN, Audience.WOMEN, Audience.CHILDREN)
-    );
-    private final Trainer boxingForMen = trainer(
-            3L, Set.of(Specialization.BOXING), Set.of(Audience.MEN));
+    private final Trainer yoga = trainer(1L, Set.of(Specialization.YOGA));
+    private final Trainer yogaAndPilates = trainer(2L, Set.of(Specialization.YOGA, Specialization.PILATES));
+    private final Trainer boxing = trainer(3L, Set.of(Specialization.BOXING));
 
     @Override
     protected RepositoryReader<Long, Trainer> reader() {
@@ -57,88 +50,68 @@ class InMemoryTrainerRepositoryReaderTest extends InMemoryRepositoryReaderContra
     }
 
     @Test
-    void findBySpecializationsAndAudiencesReturnsTrainersCoveringAllRequestedValues() {
+    void findBySpecializationsReturnsTrainersCoveringAllRequestedValues() {
         // Arrange
         this.saveTrainers();
 
         // Act
-        final List<Trainer> yogaTrainersForWomen = this.reader.findBySpecializationsAndAudiences(
-                Set.of(Specialization.YOGA),
-                Set.of(Audience.WOMEN)
-        );
-        final List<Trainer> yogaAndPilatesTrainersForChildren = this.reader.findBySpecializationsAndAudiences(
-                Set.of(Specialization.YOGA, Specialization.PILATES),
-                Set.of(Audience.CHILDREN)
+        final List<Trainer> yogaTrainers = this.reader.findBySpecializations(Set.of(Specialization.YOGA));
+        final List<Trainer> yogaAndPilatesTrainers = this.reader.findBySpecializations(
+                Set.of(Specialization.YOGA, Specialization.PILATES)
         );
 
         // Assert
-        assertEquals(List.of(this.yogaForWomen, this.yogaAndPilatesForAll), yogaTrainersForWomen);
-        assertEquals(List.of(this.yogaAndPilatesForAll), yogaAndPilatesTrainersForChildren);
+        assertEquals(List.of(this.yoga, this.yogaAndPilates), yogaTrainers);
+        assertEquals(List.of(this.yogaAndPilates), yogaAndPilatesTrainers);
     }
 
     @Test
-    void findBySpecializationsAndAudiencesTreatsEmptyCriterionAsMatchingAnyValue() {
+    void findBySpecializationsTreatsEmptyCriterionAsMatchingAnyValue() {
         // Arrange
         this.saveTrainers();
 
         // Act
-        final List<Trainer> anySpecializationAnyAudience =
-                this.reader.findBySpecializationsAndAudiences(Set.of(), Set.of());
-        final List<Trainer> anySpecializationForMen =
-                this.reader.findBySpecializationsAndAudiences(Set.of(), Set.of(Audience.MEN));
+        final List<Trainer> anySpecialization = this.reader.findBySpecializations(Set.of());
 
         // Assert
-        assertEquals(
-                List.of(this.yogaForWomen, this.yogaAndPilatesForAll, this.boxingForMen),
-                anySpecializationAnyAudience
-        );
-        assertEquals(List.of(this.yogaAndPilatesForAll, this.boxingForMen), anySpecializationForMen);
+        assertEquals(List.of(this.yoga, this.yogaAndPilates, this.boxing), anySpecialization);
     }
 
     @Test
-    void findBySpecializationsAndAudiencesReturnsEmptyListWhenNoTrainerMatches() {
+    void findBySpecializationsReturnsEmptyListWhenNoTrainerMatches() {
         // Arrange
         this.saveTrainers();
 
         // Act
-        final List<Trainer> boxingForChildren = this.reader.findBySpecializationsAndAudiences(
-                Set.of(Specialization.BOXING),
-                Set.of(Audience.CHILDREN)
-        );
-        final List<Trainer> bodybuildingForAnyAudience = this.reader.findBySpecializationsAndAudiences(
-                Set.of(Specialization.BODYBUILDING),
-                Set.of()
-        );
+        final List<Trainer> bodybuilding = this.reader.findBySpecializations(Set.of(Specialization.BODYBUILDING));
 
         // Assert
-        assertTrue(boxingForChildren.isEmpty());
-        assertTrue(bodybuildingForAnyAudience.isEmpty());
+        assertTrue(bodybuilding.isEmpty());
     }
 
     @Test
-    void findFreeTrainersReturnsTrainersMatchingTypeAndAudienceWhenNoTrainingsExist() {
+    void findFreeTrainersReturnsTrainersOfTypeWhenNoTrainingsExist() {
         // Arrange
         this.saveTrainers();
 
         // Act
-        final List<Trainer> freeYogaTrainersForWomen = this.reader.findFreeTrainers(
-                Specialization.YOGA, Audience.WOMEN, SLOT_START, SLOT_END);
+        final List<Trainer> freeYogaTrainers = this.reader.findFreeTrainers(Specialization.YOGA, SLOT_START, SLOT_END);
 
         // Assert
-        assertEquals(List.of(this.yogaForWomen, this.yogaAndPilatesForAll), freeYogaTrainersForWomen);
+        assertEquals(List.of(this.yoga, this.yogaAndPilates), freeYogaTrainers);
     }
 
     @Test
-    void findFreeTrainersReturnsEmptyListWhenNoTrainerMatchesTypeAndAudience() {
+    void findFreeTrainersReturnsEmptyListWhenNoTrainerMatchesType() {
         // Arrange
         this.saveTrainers();
 
         // Act
-        final List<Trainer> freeBoxingTrainersForChildren = this.reader.findFreeTrainers(
-                Specialization.BOXING, Audience.CHILDREN, SLOT_START, SLOT_END);
+        final List<Trainer> freeBodybuildingTrainers =
+                this.reader.findFreeTrainers(Specialization.BODYBUILDING, SLOT_START, SLOT_END);
 
         // Assert
-        assertTrue(freeBoxingTrainersForChildren.isEmpty());
+        assertTrue(freeBodybuildingTrainers.isEmpty());
     }
 
     @Test
@@ -146,16 +119,15 @@ class InMemoryTrainerRepositoryReaderTest extends InMemoryRepositoryReaderContra
         // Arrange
         this.saveTrainers();
         this.trainingWriter.save(training(
-                1L, this.yogaForWomen, SLOT_START.minusSeconds(1800), SLOT_START.plusSeconds(1800)));
+                1L, this.yoga, SLOT_START.minusSeconds(1800), SLOT_START.plusSeconds(1800)));
         this.trainingWriter.save(training(
-                2L, this.yogaAndPilatesForAll, SLOT_START.plusSeconds(600), SLOT_END.minusSeconds(600)));
+                2L, this.yogaAndPilates, SLOT_START.plusSeconds(600), SLOT_END.minusSeconds(600)));
 
         // Act
-        final List<Trainer> freeYogaTrainersForWomen = this.reader.findFreeTrainers(
-                Specialization.YOGA, Audience.WOMEN, SLOT_START, SLOT_END);
+        final List<Trainer> freeYogaTrainers = this.reader.findFreeTrainers(Specialization.YOGA, SLOT_START, SLOT_END);
 
         // Assert
-        assertTrue(freeYogaTrainersForWomen.isEmpty());
+        assertTrue(freeYogaTrainers.isEmpty());
     }
 
     @Test
@@ -163,36 +135,34 @@ class InMemoryTrainerRepositoryReaderTest extends InMemoryRepositoryReaderContra
         // Arrange
         this.saveTrainers();
         this.trainingWriter.save(training(
-                1L, this.yogaForWomen, SLOT_START.minusSeconds(3600), SLOT_START));
+                1L, this.yoga, SLOT_START.minusSeconds(3600), SLOT_START));
         this.trainingWriter.save(training(
-                2L, this.yogaAndPilatesForAll, SLOT_END, SLOT_END.plusSeconds(3600)));
+                2L, this.yogaAndPilates, SLOT_END, SLOT_END.plusSeconds(3600)));
         this.trainingWriter.save(training(
-                3L, this.yogaAndPilatesForAll, SLOT_START.minusSeconds(7200), SLOT_START.minusSeconds(3600)));
+                3L, this.yogaAndPilates, SLOT_START.minusSeconds(7200), SLOT_START.minusSeconds(3600)));
 
         // Act
-        final List<Trainer> freeYogaTrainersForWomen = this.reader.findFreeTrainers(
-                Specialization.YOGA, Audience.WOMEN, SLOT_START, SLOT_END);
+        final List<Trainer> freeYogaTrainers = this.reader.findFreeTrainers(Specialization.YOGA, SLOT_START, SLOT_END);
 
         // Assert
-        assertEquals(List.of(this.yogaForWomen, this.yogaAndPilatesForAll), freeYogaTrainersForWomen);
+        assertEquals(List.of(this.yoga, this.yogaAndPilates), freeYogaTrainers);
     }
 
     @Test
     void findFreeTrainersIgnoresOverlappingTrainingsOfOtherTrainers() {
         // Arrange
         this.saveTrainers();
-        this.trainingWriter.save(training(1L, this.boxingForMen, SLOT_START, SLOT_END));
+        this.trainingWriter.save(training(1L, this.boxing, SLOT_START, SLOT_END));
 
         // Act
-        final List<Trainer> freeYogaTrainersForWomen = this.reader.findFreeTrainers(
-                Specialization.YOGA, Audience.WOMEN, SLOT_START, SLOT_END);
+        final List<Trainer> freeYogaTrainers = this.reader.findFreeTrainers(Specialization.YOGA, SLOT_START, SLOT_END);
 
         // Assert
-        assertEquals(List.of(this.yogaForWomen, this.yogaAndPilatesForAll), freeYogaTrainersForWomen);
+        assertEquals(List.of(this.yoga, this.yogaAndPilates), freeYogaTrainers);
     }
 
     private void saveTrainers() {
-        List.of(this.yogaForWomen, this.yogaAndPilatesForAll, this.boxingForMen).forEach(this.writer::save);
+        List.of(this.yoga, this.yogaAndPilates, this.boxing).forEach(this.writer::save);
     }
 
 }

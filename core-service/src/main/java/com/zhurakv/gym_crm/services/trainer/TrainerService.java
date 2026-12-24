@@ -15,7 +15,7 @@ public interface TrainerService {
     TrainerResult attachToUser(@NotNull final AttachTrainerDto dto);
 
     @NotNull
-    List<TrainerResult> findBySpecializationsAndAudiences(final @NotNull FindTrainersDto dto);
+    List<TrainerResult> findBySpecializations(final @NotNull FindTrainersDto dto);
 
     @NotNull
     List<TrainerResult> findFreeTrainers(@NotNull final FindFreeTrainersDto dto);

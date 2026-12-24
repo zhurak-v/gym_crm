@@ -19,4 +19,6 @@ WORKDIR /app
 
 COPY --from=builder /build/target/core-service-1.0-SNAPSHOT.jar app.jar
 
+ENV SPRING_PROFILES_ACTIVE=production
+
 ENTRYPOINT ["java", "-jar", "app.jar"]

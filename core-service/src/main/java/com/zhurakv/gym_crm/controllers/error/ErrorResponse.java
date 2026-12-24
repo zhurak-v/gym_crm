@@ -1,11 +1,11 @@
 package com.zhurakv.gym_crm.controllers.error;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.zhurakv.gym_crm.models.exceptions.ValidationException.FieldViolation;
 import io.swagger.v3.oas.annotations.media.Schema;
-
-import java.util.List;
 
 @Schema(description = "Error details")
 @JsonInclude(JsonInclude.Include.NON_EMPTY)

@@ -1,10 +1,10 @@
 package com.zhurakv.gym_crm.controllers.openapi;
 
-import com.zhurakv.gym_crm.controllers.auth.AuthController;
-import com.zhurakv.gym_crm.controllers.trainee.TraineeController;
-import com.zhurakv.gym_crm.controllers.trainer.TrainerController;
-import com.zhurakv.gym_crm.controllers.training.TrainingController;
-import com.zhurakv.gym_crm.controllers.user.UserController;
+import com.zhurakv.gym_crm.controllers.AuthController;
+import com.zhurakv.gym_crm.controllers.TraineeController;
+import com.zhurakv.gym_crm.controllers.TrainerController;
+import com.zhurakv.gym_crm.controllers.TrainingController;
+import com.zhurakv.gym_crm.controllers.UserController;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.GenericApplicationContext;
 import tools.jackson.databind.JsonNode;
@@ -39,19 +39,19 @@ class OpenApiControllerTest {
         assertEquals("Gym CRM API", json.at("/info/title").asString());
         final JsonNode paths = json.at("/paths");
         assertFalse(paths.has("/training-types"));
-        assertTrue(paths.has("/trainings"));
-        assertFalse(paths.has("/trainings/create"));
-        assertFalse(paths.has("/trainings/by-ids"));
-        assertTrue(paths.has("/trainings/types"));
-        assertTrue(paths.has("/trainings/{id}"));
-        assertTrue(paths.has("/trainers"));
-        assertTrue(paths.has("/trainers/free"));
-        assertTrue(paths.has("/trainers/{id}"));
-        assertTrue(paths.has("/trainers/{username}/trainees"));
-        assertTrue(paths.has("/trainees/id/{id}"));
-        assertTrue(paths.has("/users/me"));
-        assertTrue(paths.has("/users/{username}"));
-        assertTrue(paths.has("/users/{id}"));
+        assertTrue(paths.has("/v1/trainings"));
+        assertFalse(paths.has("/v1/trainings/create"));
+        assertFalse(paths.has("/v1/trainings/by-ids"));
+        assertTrue(paths.has("/v1/trainings/types"));
+        assertTrue(paths.has("/v1/trainings/{id}"));
+        assertTrue(paths.has("/v1/trainers"));
+        assertTrue(paths.has("/v1/trainers/free"));
+        assertTrue(paths.has("/v1/trainers/{id}"));
+        assertTrue(paths.has("/v1/trainers/{username}/trainees"));
+        assertTrue(paths.has("/v1/trainees/id/{id}"));
+        assertTrue(paths.has("/v1/users/me"));
+        assertTrue(paths.has("/v1/users/{username}"));
+        assertTrue(paths.has("/v1/users/{id}"));
         assertTrue(json.at("/components/securitySchemes").has("bearerAuth"));
 
         // Cleanup

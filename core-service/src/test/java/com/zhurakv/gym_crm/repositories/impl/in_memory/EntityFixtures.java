@@ -2,7 +2,6 @@ package com.zhurakv.gym_crm.repositories.impl.in_memory;
 
 import com.zhurakv.gym_crm.models.entities.auth.Session;
 import com.zhurakv.gym_crm.models.entities.trainee.Trainee;
-import com.zhurakv.gym_crm.models.entities.trainer.Audience;
 import com.zhurakv.gym_crm.models.entities.trainer.Specialization;
 import com.zhurakv.gym_crm.models.entities.trainer.Trainer;
 import com.zhurakv.gym_crm.models.entities.training.Training;
@@ -36,19 +35,14 @@ public final class EntityFixtures {
     }
 
     public static Trainer trainer(final long id) {
-        return trainer(id, Set.of(Specialization.YOGA), Set.of(Audience.WOMEN));
+        return trainer(id, Set.of(Specialization.YOGA));
     }
 
-    public static Trainer trainer(
-            final long id,
-            final Set<Specialization> specializations,
-            final Set<Audience> audiences
-    ) {
+    public static Trainer trainer(final long id, final Set<Specialization> specializations) {
         return new Trainer(
                 id,
                 user(id),
-                specializations,
-                audiences
+                specializations
         );
     }
 

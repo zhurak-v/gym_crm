@@ -1,9 +1,9 @@
 package com.zhurakv.gym_crm.controllers.common;
 
-import com.zhurakv.gym_crm.models.exceptions.ValidationException;
-
 import java.time.Instant;
 import java.time.LocalDate;
+
+import com.zhurakv.gym_crm.models.exceptions.ValidationException;
 
 /**
  * Shared validation helpers for controller query and request parameters.

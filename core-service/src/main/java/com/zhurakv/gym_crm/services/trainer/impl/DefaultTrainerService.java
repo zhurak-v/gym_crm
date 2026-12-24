@@ -65,11 +65,8 @@ public class DefaultTrainerService implements TrainerService {
     }
 
     @Override
-    public List<TrainerResult> findBySpecializationsAndAudiences(final FindTrainersDto dto) {
-        return this.trainerRepositoryReader.findBySpecializationsAndAudiences(
-                    dto.specializations(),
-                    dto.audiences()
-                )
+    public List<TrainerResult> findBySpecializations(final FindTrainersDto dto) {
+        return this.trainerRepositoryReader.findBySpecializations(dto.specializations())
                 .stream()
                 .map(TrainerResult::of)
                 .toList();
@@ -79,7 +76,6 @@ public class DefaultTrainerService implements TrainerService {
     public List<TrainerResult> findFreeTrainers(final FindFreeTrainersDto dto) {
         return this.trainerRepositoryReader.findFreeTrainers(
                     dto.type(),
-                    dto.audience(),
                     dto.startedAt(),
                     dto.finishedAt()
                 )
@@ -95,8 +91,7 @@ public class DefaultTrainerService implements TrainerService {
                 new Trainer(
                         this.identifierGenerator.generate(),
                         user,
-                        dto.specializations(),
-                        dto.audiences()
+                        dto.specializations()
                 )
         );
         return TrainerResult.of(trainer);
@@ -113,7 +108,7 @@ public class DefaultTrainerService implements TrainerService {
 
         this.userService.addRole(new AddRoleDto(user.id(), User.Role.TRAINER));
         return TrainerResult.of(this.trainerRepositoryWriter.save(
-                new Trainer(this.identifierGenerator.generate(), user, dto.specializations(), dto.audiences())
+                new Trainer(this.identifierGenerator.generate(), user, dto.specializations())
         ));
     }
 
@@ -121,20 +116,11 @@ public class DefaultTrainerService implements TrainerService {
     public TrainerResult update(final UpdateTrainerDto dto) {
         final Trainer trainer = this.fetchTrainer(dto.id());
 
-        final boolean isSpecializationsEqual = trainer.specializations().equals(dto.specializations());
-        final boolean isAudiencesEqual = trainer.audiences().equals(dto.audiences());
-
-        if (isSpecializationsEqual && isAudiencesEqual) {
+        if (trainer.specializations().equals(dto.specializations())) {
             return TrainerResult.of(trainer);
         }
 
-        if (!isAudiencesEqual) {
-            trainer.setAudiences(dto.audiences());
-        }
-
-        if (!isSpecializationsEqual) {
-            trainer.setSpecializations(dto.specializations());
-        }
+        trainer.setSpecializations(dto.specializations());
 
         final Trainer updatedTrainer = this.trainerRepositoryWriter.update(trainer);
 
