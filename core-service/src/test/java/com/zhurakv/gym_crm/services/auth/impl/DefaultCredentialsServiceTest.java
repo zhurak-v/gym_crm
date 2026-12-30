@@ -2,7 +2,7 @@ package com.zhurakv.gym_crm.services.auth.impl;
 
 import com.zhurakv.gym_crm.models.auth.GeneratedPassword;
 import com.zhurakv.gym_crm.services.generator.password.PasswordGenerator;
-import com.zhurakv.gym_crm.services.hasher.PasswordHasher;
+import com.zhurakv.gym_crm.services.auth.PasswordHasher;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

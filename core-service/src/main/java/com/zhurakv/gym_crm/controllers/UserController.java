@@ -111,7 +111,8 @@ public class UserController {
             @Parameter(hidden = true) @CurrentUser final UserResult user,
             @Valid @RequestBody final BecomeTrainerRequest request
     ) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(this.userFacade.becomeTrainer(user, request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(this.userFacade.becomeTrainer(user, request));
     }
 
     @PutMapping("/me")

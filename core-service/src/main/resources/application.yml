@@ -29,11 +29,12 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
+  web:
+    error:
+      include-stacktrace: never
 
 server:
   port: 8080
-  error:
-    include-stacktrace: never
 
 management:
   endpoints:
@@ -48,11 +49,16 @@ app:
   auth:
     session:
       expiration: P7D
+      cleanup-interval: PT1M
     token:
       secret: ${JWT_SECRET}
       lifetime:
         access: PT15M
         refresh: P7D
+    brute-force:
+      cleanup-interval: PT3M
+      max-attempts: 3
+      lock-duration: PT5M
   seed:
     enabled: false
     steps:
