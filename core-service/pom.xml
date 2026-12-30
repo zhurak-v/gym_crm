@@ -98,6 +98,12 @@
       <version>${argon2.version}</version>
     </dependency>
 
+    <!-- Metrics: Micrometer + Prometheus exporter -->
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-registry-prometheus</artifactId>
+    </dependency>
+
     <!-- Testing -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
