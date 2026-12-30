@@ -1,4 +1,6 @@
-package com.zhurakv.gym_crm.services.hasher;
+package com.zhurakv.gym_crm.services.auth;
+
+import com.zhurakv.gym_crm.services.hasher.Hasher;
 
 public interface PasswordHasher extends Hasher<String, String> {
 

@@ -32,6 +32,13 @@
       <artifactId>spring-boot-starter-web</artifactId>
     </dependency>
 
+
+    <!-- Security: authentication, authorization, security filters -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+
     <!-- Persistence: JPA/Hibernate, HikariCP, transactions -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -89,6 +96,12 @@
       <groupId>de.mkammerer</groupId>
       <artifactId>argon2-jvm</artifactId>
       <version>${argon2.version}</version>
+    </dependency>
+
+    <!-- Metrics: Micrometer + Prometheus exporter -->
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-registry-prometheus</artifactId>
     </dependency>
 
     <!-- Testing -->

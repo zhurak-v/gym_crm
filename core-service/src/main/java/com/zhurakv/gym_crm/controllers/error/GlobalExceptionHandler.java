@@ -2,12 +2,8 @@ package com.zhurakv.gym_crm.controllers.error;
 
 import java.util.List;
 
-import com.zhurakv.gym_crm.models.exceptions.ConflictException;
-import com.zhurakv.gym_crm.models.exceptions.ForbiddenException;
-import com.zhurakv.gym_crm.models.exceptions.NotFoundException;
-import com.zhurakv.gym_crm.models.exceptions.UnauthorizedException;
+import com.zhurakv.gym_crm.models.exceptions.*;
 import com.zhurakv.gym_crm.models.exceptions.ValidationException.FieldViolation;
-import com.zhurakv.gym_crm.models.exceptions.ValidationException;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -118,6 +114,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class})
     public ResponseEntity<ErrorResponse> handleNotFound(final Exception exception) {
         return response(HttpStatus.NOT_FOUND, "NOT_FOUND", exception.getMessage());
+    }
+
+    @ExceptionHandler(RateLimitException.class)
+    public ResponseEntity<ErrorResponse> handle(final RateLimitException exception) {
+        return response(HttpStatus.TOO_MANY_REQUESTS, exception.code(), exception.getMessage());
     }
 
     @ExceptionHandler(Exception.class)

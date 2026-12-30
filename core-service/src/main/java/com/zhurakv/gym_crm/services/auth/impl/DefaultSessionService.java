@@ -10,8 +10,11 @@ import com.zhurakv.gym_crm.repositories.auth.SessionRepositoryWriter;
 import com.zhurakv.gym_crm.repositories.user.UserRepositoryReader;
 import com.zhurakv.gym_crm.services.auth.SessionService;
 import com.zhurakv.gym_crm.services.generator.id.IdentifierGenerator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +24,8 @@ import java.util.List;
 
 @Service
 public class DefaultSessionService implements SessionService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(DefaultSessionService.class);
 
     private final IdentifierGenerator<Long> identifierGenerator;
     private final UserRepositoryReader userRepositoryReader;
@@ -84,6 +89,19 @@ public class DefaultSessionService implements SessionService {
         final List<Session> expired = this.sessionRepositoryReader.findExpired(Instant.now());
         expired.forEach(session -> this.sessionRepositoryWriter.delete(session.id()));
         return expired.size();
+    }
+
+    @Transactional
+    @Scheduled(fixedDelayString = "${app.auth.session.cleanup-interval:PT1M}")
+    void cleanup() {
+        try {
+            final int removed = this.deleteExpired();
+            if (removed > 0) {
+                LOGGER.info("Removed {} expired sessions", removed);
+            }
+        } catch (final RuntimeException exception) {
+            LOGGER.error("Session cleanup failed", exception);
+        }
     }
 
 }

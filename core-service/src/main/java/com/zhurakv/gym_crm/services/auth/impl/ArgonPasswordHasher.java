@@ -1,6 +1,6 @@
-package com.zhurakv.gym_crm.services.hasher.impl;
+package com.zhurakv.gym_crm.services.auth.impl;
 
-import com.zhurakv.gym_crm.services.hasher.PasswordHasher;
+import com.zhurakv.gym_crm.services.auth.PasswordHasher;
 import de.mkammerer.argon2.Argon2;
 import de.mkammerer.argon2.Argon2Factory;
 import org.springframework.stereotype.Service;
