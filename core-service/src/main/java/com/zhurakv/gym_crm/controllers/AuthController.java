@@ -4,10 +4,7 @@ import com.zhurakv.gym_crm.controllers.dto.AccessTokenResponse;
 import com.zhurakv.gym_crm.controllers.dto.ChangeLoginRequest;
 import com.zhurakv.gym_crm.controllers.dto.LoginRequest;
 import com.zhurakv.gym_crm.controllers.common.AuthSessionHelper;
-import com.zhurakv.gym_crm.controllers.security.Authorize;
-import com.zhurakv.gym_crm.controllers.security.BearerAuthenticator;
-import com.zhurakv.gym_crm.controllers.security.CurrentUser;
-import com.zhurakv.gym_crm.controllers.security.RefreshTokenCookie;
+import com.zhurakv.gym_crm.controllers.security.*;
 import com.zhurakv.gym_crm.facades.AuthFacade;
 import com.zhurakv.gym_crm.models.dtos.user.UserResult;
 import com.zhurakv.gym_crm.models.entities.user.User;
@@ -42,6 +39,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    @BruteForceProtected
     @Operation(
             summary = "Login",
             description = "Public endpoint. Access token is returned in the body, refresh token in an HttpOnly cookie.",

@@ -20,7 +20,7 @@ import com.zhurakv.gym_crm.services.auth.AuthService;
 import com.zhurakv.gym_crm.services.auth.CredentialsService;
 import com.zhurakv.gym_crm.services.auth.SessionService;
 import com.zhurakv.gym_crm.services.auth.TokenService;
-import com.zhurakv.gym_crm.services.hasher.PasswordHasher;
+import com.zhurakv.gym_crm.services.auth.PasswordHasher;
 import com.zhurakv.gym_crm.services.notifier.PasswordNotifier;
 import com.zhurakv.gym_crm.services.trainee.TraineeService;
 import com.zhurakv.gym_crm.services.trainer.TrainerService;

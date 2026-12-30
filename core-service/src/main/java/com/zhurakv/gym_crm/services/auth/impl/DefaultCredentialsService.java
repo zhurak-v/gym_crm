@@ -3,7 +3,7 @@ package com.zhurakv.gym_crm.services.auth.impl;
 import com.zhurakv.gym_crm.models.auth.GeneratedPassword;
 import com.zhurakv.gym_crm.services.auth.CredentialsService;
 import com.zhurakv.gym_crm.services.generator.password.PasswordGenerator;
-import com.zhurakv.gym_crm.services.hasher.PasswordHasher;
+import com.zhurakv.gym_crm.services.auth.PasswordHasher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

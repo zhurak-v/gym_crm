@@ -1,5 +1,6 @@
 package com.zhurakv.gym_crm.services.hasher.impl;
 
+import com.zhurakv.gym_crm.services.auth.impl.ArgonPasswordHasher;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
